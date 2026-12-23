@@ -17,6 +17,8 @@ and this project partially follows [Semantic Versioning](https://semver.org/spec
 
 ### Added
 
+- Seeded default independent application shortcuts for Chill Mode (YouTube, Telegram, WhatsApp, Instagram, X (Twitter), Discord) and Work Mode (Gmail, X (Twitter), Discord) on first install and safely migrated missing defaults for existing installations
+
 - Added **Work Mode** and **Chill Mode** segmented control at top-center with persistent `localStorage` state (defaults to Chill Mode)
 - Added **Pin to Work** toggle in Edit Shortcuts so Work Mode displays only work-pinned websites (with a helpful empty state) while preserving Chill Mode shortcuts and Most Visited behavior
 - Transformed the **To-Do List** into a permanently expanded, naturally scrolling panel in Work Mode with a completion counter and progress bar (preserving the collapsible popup in Chill Mode)

@@ -298,7 +298,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     d="M10 0c5.523 0 10 4.477 10 10s-4.477 10-10 10a9.953 9.953 0 0 1-5.03-1.355L.004 20l1.352-4.968A9.953 9.953 0 0 1 0 10C0 4.477 4.477 0 10 0ZM6.592 5.3l-.2.008a.961.961 0 0 0-.372.1 1.293 1.293 0 0 0-.294.228c-.12.113-.188.211-.261.306a2.73 2.73 0 0 0-.566 1.678c.002.49.13.967.33 1.413.409.902 1.082 1.857 1.97 2.742.214.213.424.427.65.626a9.448 9.448 0 0 0 3.84 2.046l.568.087c.185.01.37-.004.556-.013a1.99 1.99 0 0 0 .833-.231c.131-.067.259-.14.383-.22 0 0 .043-.028.125-.09.135-.1.218-.171.33-.288.083-.086.155-.187.21-.302.078-.163.156-.474.188-.733.024-.198.017-.306.014-.373-.004-.107-.093-.218-.19-.265l-.582-.261s-.87-.379-1.402-.621a.497.497 0 0 0-.176-.041.482.482 0 0 0-.378.127c-.005-.002-.072.055-.795.931a.35.35 0 0 1-.368.13 1.432 1.432 0 0 1-.191-.066c-.124-.052-.167-.072-.252-.108a6.028 6.028 0 0 1-1.575-1.003c-.126-.11-.243-.23-.363-.346a6.298 6.298 0 0 1-1.02-1.268l-.059-.095a.923.923 0 0 1-.102-.205c-.038-.147.061-.265.061-.265s.243-.266.356-.41c.11-.14.203-.276.263-.373.118-.19.155-.385.093-.536-.28-.684-.57-1.365-.868-2.041-.059-.134-.234-.23-.393-.249a4.439 4.439 0 0 0-.162-.016 3.385 3.385 0 0 0-.403.004l.201-.008.001.001Z"/></svg>`
         },
         {
-            name: "Twitter",
+            name: "Instagram",
+            url: "https://www.instagram.com/",
+            domains: ["instagram.com"],
+            svg: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="12" class="accentColor shortcutDarkColor"/><g style="transform: scale(0.58); transform-origin: center;"><path class="bgLightTint" id="darkLightTint"
+                    d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3"/></g></svg>`
+        },
+        {
+            name: "X (Twitter)",
             url: "x.com",
             domains: ["twitter.com", "x.com"],
             svg: `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path class="accentColor shortcutDarkColor"
@@ -311,6 +318,21 @@ document.addEventListener("DOMContentLoaded", function () {
             svg: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="12" class="accentColor shortcutDarkColor"/><g style="transform: scale(0.75); transform-origin: center;"><path class="bgLightTint" id="darkLightTint"
                     d="M19.303 5.337A17.3 17.3 0 0 0 14.963 4c-.191.329-.403.775-.552 1.125a16.6 16.6 0 0 0-4.808 0C9.454 4.775 9.23 4.329 9.05 4a17 17 0 0 0-4.342 1.337C1.961 9.391 1.218 13.35 1.59 17.255a17.7 17.7 0 0 0 5.318 2.664 13 13 0 0 0 1.136-1.836c-.627-.234-1.22-.52-1.794-.86.149-.106.297-.223.435-.34 3.46 1.582 7.207 1.582 10.624 0 .149.117.287.234.435.34-.573.34-1.167.626-1.793.86a13 13 0 0 0 1.135 1.836 17.6 17.6 0 0 0 5.318-2.664c.457-4.52-.722-8.448-3.1-11.918M8.52 14.846c-1.04 0-1.889-.945-1.889-2.101s.828-2.102 1.89-2.102c1.05 0 1.91.945 1.888 2.102 0 1.156-.838 2.1-1.889 2.1m6.974 0c-1.04 0-1.89-.945-1.89-2.101s.828-2.102 1.89-2.102c1.05 0 1.91.945 1.889 2.102 0 1.156-.828 2.1-1.89 2.1"/></g></svg>`
         }
+    ];
+
+    const DEFAULT_SHORTCUTS_SEEDED_KEY = "defaultShortcutsSeeded";
+    const DEFAULT_CHILL_APPS = [
+        { name: "YouTube", url: "https://www.youtube.com/", matchDomains: ["youtube.com", "m.youtube.com", "youtu.be"] },
+        { name: "Telegram", url: "https://web.telegram.org/", matchDomains: ["telegram.org", "t.me", "web.telegram.org"] },
+        { name: "WhatsApp", url: "https://web.whatsapp.com/", matchDomains: ["whatsapp.com", "web.whatsapp.com", "api.whatsapp.com"] },
+        { name: "Instagram", url: "https://www.instagram.com/", matchDomains: ["instagram.com"] },
+        { name: "X (Twitter)", url: "https://x.com/", matchDomains: ["twitter.com", "x.com"] },
+        { name: "Discord", url: "https://discord.com/app", matchDomains: ["discord.com", "discord.gg", "discordapp.com"] }
+    ];
+    const DEFAULT_WORK_APPS = [
+        { name: "Gmail", url: "https://mail.google.com/", matchDomains: ["gmail.com", "mail.google.com"] },
+        { name: "X (Twitter)", url: "https://x.com/", matchDomains: ["twitter.com", "x.com"] },
+        { name: "Discord", url: "https://discord.com/app", matchDomains: ["discord.com", "discord.gg", "discordapp.com"] }
     ];
 
     // Cache for shortcuts data
@@ -385,17 +407,93 @@ document.addEventListener("DOMContentLoaded", function () {
         return (typeof getWorkspaceMode === "function" ? getWorkspaceMode() : localStorage.getItem("workspaceMode")) === "work";
     }
 
-    // Loads shortcuts from localStorage or uses presets if none exist
+    function getNormalizedHostname(rawUrl) {
+        try {
+            return new URL(normalizeUrl(rawUrl)).hostname.replace(/^www\./i, "").toLowerCase();
+        } catch {
+            return "";
+        }
+    }
+
+    function isDefaultAppPresent(modeShortcuts, def) {
+        const defKey = normalizeSiteKey(def.url);
+        return modeShortcuts.some(item => {
+            if (normalizeSiteKey(item.url) === defKey) return true;
+            const host = getNormalizedHostname(item.url);
+            return Boolean(host && def.matchDomains?.includes(host));
+        });
+    }
+
+    // Seeds default Work Mode and Chill Mode apps once per installation (and after reset),
+    // safely adding any missing defaults for existing installations without overwriting user data.
+    function seedDefaultShortcutsIfNeeded() {
+        if (localStorage.getItem(DEFAULT_SHORTCUTS_SEEDED_KEY) === "1") return;
+
+        const savedAmount = parseInt(localStorage.getItem("shortcutAmount"), 10);
+        const hasExisting = Number.isFinite(savedAmount) && savedAmount > 0;
+        const existingCount = hasExisting ? savedAmount : 0;
+
+        const existing = [];
+        for (let i = 0; i < existingCount; i++) {
+            const url = localStorage.getItem(`shortcutURL${i}`) || "";
+            const workPinned = localStorage.getItem(`shortcutWorkPinned${i}`) === "true";
+            const savedChill = localStorage.getItem(`shortcutChillPinned${i}`);
+            const chillPinned = savedChill === null ? true : savedChill === "true";
+            existing.push({ url, workPinned, chillPinned });
+        }
+
+        const chillShortcuts = existing.filter(item => item.chillPinned);
+        const workShortcuts = existing.filter(item => item.workPinned);
+        const toAppend = [];
+
+        for (const def of DEFAULT_CHILL_APPS) {
+            if (existing.length + toAppend.length >= MAX_SHORTCUTS) break;
+            if (!isDefaultAppPresent(chillShortcuts, def)) {
+                const entry = { name: def.name, url: def.url, icon: "", workPinned: false, chillPinned: true };
+                toAppend.push(entry);
+                chillShortcuts.push(entry);
+            }
+        }
+
+        for (const def of DEFAULT_WORK_APPS) {
+            if (existing.length + toAppend.length >= MAX_SHORTCUTS) break;
+            if (!isDefaultAppPresent(workShortcuts, def)) {
+                const entry = { name: def.name, url: def.url, icon: "", workPinned: true, chillPinned: false };
+                toAppend.push(entry);
+                workShortcuts.push(entry);
+            }
+        }
+
+        if (toAppend.length > 0) {
+            toAppend.forEach((item, offset) => {
+                const index = existingCount + offset;
+                localStorage.setItem(`shortcutName${index}`, item.name);
+                localStorage.setItem(`shortcutURL${index}`, item.url);
+                localStorage.setItem(`shortcutIcon${index}`, item.icon);
+                localStorage.setItem(`shortcutWorkPinned${index}`, item.workPinned ? "true" : "false");
+                localStorage.setItem(`shortcutChillPinned${index}`, item.chillPinned ? "true" : "false");
+            });
+            localStorage.setItem("shortcutAmount", String(existingCount + toAppend.length));
+        } else if (!hasExisting) {
+            localStorage.setItem("shortcutAmount", "0");
+        }
+
+        localStorage.setItem(DEFAULT_SHORTCUTS_SEEDED_KEY, "1");
+    }
+
+    // Loads shortcuts from localStorage after seeding defaults if needed
     function loadShortcuts() {
-        const amount = parseInt(localStorage.getItem("shortcutAmount"), 10) || presets.length;
+        seedDefaultShortcutsIfNeeded();
+        const parsedAmount = parseInt(localStorage.getItem("shortcutAmount"), 10);
+        const amount = Number.isFinite(parsedAmount) ? parsedAmount : 0;
         const deleteInactive = amount <= 1;
 
         shortcutsCache = [];
         dom.shortcutsContainer.innerHTML = "";
 
         for (let i = 0; i < amount; i++) {
-            const name = localStorage.getItem(`shortcutName${i}`) || (presets[i] ? presets[i].name : PLACEHOLDER.name);
-            const url = localStorage.getItem(`shortcutURL${i}`) || (presets[i] ? presets[i].url : PLACEHOLDER.url);
+            const name = localStorage.getItem(`shortcutName${i}`) || PLACEHOLDER.name;
+            const url = localStorage.getItem(`shortcutURL${i}`) || PLACEHOLDER.url;
             const icon = localStorage.getItem(`shortcutIcon${i}`) || "";
             const workPinned = localStorage.getItem(`shortcutWorkPinned${i}`) === "true";
             const savedChill = localStorage.getItem(`shortcutChillPinned${i}`);
@@ -1319,6 +1417,7 @@ document.addEventListener("DOMContentLoaded", function () {
             localStorage.removeItem(`shortcutChillPinned${i}`);
         }
         localStorage.removeItem("shortcutAmount");
+        localStorage.removeItem(DEFAULT_SHORTCUTS_SEEDED_KEY);
 
         // Wait for animations of shortcut elements to complete
         await new Promise(resolve => setTimeout(resolve, 300));
