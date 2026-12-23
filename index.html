@@ -216,15 +216,6 @@
         </symbol>
     </svg>
 
-    <div class="bookmark-button" id="bookmarkButton" role="button" tabindex="0" aria-label="Bookmarks">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-            <path fill-rule="evenodd"
-                d="M7 2a3 3 0 0 0-3 3v15.138a1.5 1.5 0 0 0 2.244 1.303l5.26-3.006a1 1 0 0 1 .992 0l5.26 3.006A1.5 1.5 0 0 0 20 20.138V5a3 3 0 0 0-3-3z"
-                clip-rule="evenodd" />
-        </svg>
-        <!-- Text to appear on hover -->
-        <span class="tooltip-text" id="bookmarksHover">Bookmarks</span>
-    </div>
     <div id="bookmarksContainer">
         <div id="bookmarkSidebar" class="bookmark-sidebar">
 
@@ -566,8 +557,18 @@
 
     <!----------------------- End of Bookmarks ----------------------->
 
-    <!----------------------- Top-Right Apps Launchers (Microsoft + Google) ----------------------->
+    <!----------------------- Top-Right Apps Launchers (Bookmarks + Microsoft + Google) ----------------------->
     <div class="topAppsLaunchers" id="topAppsLaunchers">
+        <div class="bookmark-button" id="bookmarkButton" role="button" tabindex="0" aria-label="Bookmarks">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                <path fill-rule="evenodd"
+                    d="M7 2a3 3 0 0 0-3 3v15.138a1.5 1.5 0 0 0 2.244 1.303l5.26-3.006a1 1 0 0 1 .992 0l5.26 3.006A1.5 1.5 0 0 0 20 20.138V5a3 3 0 0 0-3-3z"
+                    clip-rule="evenodd" />
+            </svg>
+            <!-- Text to appear on hover -->
+            <span class="tooltip-text" id="bookmarksHover">Bookmarks</span>
+        </div>
+
         <!-- Microsoft Apps Icon -->
         <div class="microsoftAppsCont" id="microsoftAppsCont" role="button" tabindex="0" aria-label="Microsoft Apps" aria-expanded="false">
             <svg class="dot-icon microsoft-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" aria-hidden="true">

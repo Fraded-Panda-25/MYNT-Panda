@@ -658,14 +658,7 @@ body[data-bg="wallpaper"] .bookmark-button {
 	);
 }
 
-.bookmark-button:has(~ .topAppsLaunchers .googleAppsCont[style*="display: flex"]):has(~ .topAppsLaunchers .microsoftAppsCont[style*="display: flex"]) {
-	inset-inline-end: calc(2 * var(--gap) + 84px);
-}
-
-.bookmark-button:has(~ .topAppsLaunchers .googleAppsCont[style*="display: flex"]),
-.bookmark-button:has(~ .topAppsLaunchers .microsoftAppsCont[style*="display: flex"]) {
-	inset-inline-end: calc(2 * var(--gap) + 40px);
-}
+/* Top-right buttons inside .topAppsLaunchers handle spacing equally */
 
 .bookmark-button:hover .tooltip-text {
 	visibility: visible;
@@ -7925,7 +7918,7 @@ body[data-bg="wallpaper"] .modeSegment {
 	color: #181818;
 }
 
-/* ----- Top-Right Apps Launchers (Microsoft + Google side by side) ----- */
+/* ----- Top-Right Apps Launchers (Bookmarks + Microsoft + Google with equal spacing) ----- */
 .topAppsLaunchers {
 	position: fixed;
 	top: var(--gap);
@@ -7934,22 +7927,55 @@ body[data-bg="wallpaper"] .modeSegment {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
-	gap: 8px;
+	gap: 10px;
 	z-index: 2;
 }
 
+.topAppsLaunchers .bookmark-button,
 .topAppsLaunchers .googleAppsCont,
 .topAppsLaunchers .microsoftAppsCont {
 	position: relative;
 	top: auto;
 	inset-inline-end: auto;
 	margin: 0;
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	box-sizing: border-box;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	background: transparent;
 	border: none;
 	cursor: pointer;
+}
+
+.topAppsLaunchers .bookmark-button {
+	background-color: var(--accentLightTint-blue);
+	border-radius: 25%;
+}
+
+body[data-bg="wallpaper"] .topAppsLaunchers .bookmark-button {
+	background-color: color-mix(
+		in srgb,
+		var(--accentLightTint-blue) calc(var(--transparency) * 2),
+		transparent
+	);
+	backdrop-filter: blur(4px);
+}
+
+.topAppsLaunchers .dot-icon {
+	width: 38px;
+	height: 38px;
+	box-sizing: border-box;
+}
+
+body #bookmarkButton.bookmark-button.rotate {
+	position: fixed;
+	top: var(--gap);
+	margin: 10px;
+	inset-inline-end: 480px;
+	z-index: 5;
 }
 
 .microsoftAppsCont:hover .tooltip-text {
@@ -8240,10 +8266,11 @@ html[data-mode="work"] #hideWeather {
 html[data-mode="work"] body {
 	height: auto;
 	min-height: 100vh;
+	display: flex;
 	flex-direction: column;
 	justify-content: flex-start;
 	align-items: center;
-	padding: 86px 20px 104px;
+	padding: 86px 24px 86px;
 	overflow-y: auto;
 	overflow-x: hidden;
 	box-sizing: border-box;
@@ -8251,14 +8278,30 @@ html[data-mode="work"] body {
 
 html[data-mode="work"] .centerDiv {
 	display: grid;
-	grid-template-columns: auto minmax(340px, 460px) minmax(320px, 380px);
+	grid-template-columns: minmax(260px, 1fr) minmax(360px, 520px) minmax(300px, 380px);
 	align-items: start;
-	justify-content: center;
-	gap: 24px;
-	width: min(1240px, 100%);
+	justify-content: space-between;
+	gap: 28px;
+	width: min(1360px, 100%);
 	max-width: 100%;
-	padding-bottom: 12px;
+	padding-bottom: 16px;
 	box-sizing: border-box;
+}
+
+html[data-mode="work"] .leftDiv {
+	justify-self: start;
+	align-self: start;
+}
+
+html[data-mode="work"] .rightDiv {
+	justify-self: center;
+	width: 100%;
+}
+
+html[data-mode="work"] .workTodoSlot {
+	display: block;
+	justify-self: end;
+	width: 100%;
 }
 
 html[data-mode="work"] #shortcuts-section {
@@ -8267,7 +8310,8 @@ html[data-mode="work"] #shortcuts-section {
 	bottom: auto;
 	inset-inline-start: auto;
 	inset-inline-end: auto;
-	margin-top: 16px;
+	margin-top: auto;
+	padding-top: 20px;
 	max-height: none;
 	overflow: visible;
 	z-index: 1;
@@ -8437,22 +8481,16 @@ body[data-bg="wallpaper"] #todoContainer.work-mode-panel {
 	}
 
 	.topAppsLaunchers {
-		gap: 4px;
+		gap: 8px;
 		margin: 6px;
 	}
 
+	.topAppsLaunchers .bookmark-button,
+	.topAppsLaunchers .googleAppsCont,
+	.topAppsLaunchers .microsoftAppsCont,
 	.topAppsLaunchers .dot-icon {
-		width: 30px;
-		height: 30px;
-	}
-
-	.bookmark-button:has(~ .topAppsLaunchers .googleAppsCont[style*="display: flex"]):has(~ .topAppsLaunchers .microsoftAppsCont[style*="display: flex"]) {
-		inset-inline-end: calc(var(--gap) + 68px);
-	}
-
-	.bookmark-button:has(~ .topAppsLaunchers .googleAppsCont[style*="display: flex"]),
-	.bookmark-button:has(~ .topAppsLaunchers .microsoftAppsCont[style*="display: flex"]) {
-		inset-inline-end: calc(var(--gap) + 34px);
+		width: 32px;
+		height: 32px;
 	}
 
 	body:has(.googleAppsCont[style*="display: flex"]) .microsoft-icon-container {

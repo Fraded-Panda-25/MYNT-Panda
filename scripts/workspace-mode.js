@@ -11,12 +11,113 @@
     const MODE_KEY = "workspaceMode";
     const DEFAULT_MODE = "chill";
 
+    // Keys that are stored independently for Work Mode vs Chill Mode
+    // (Shared user data like todoList, shortcuts, AI tools, and language are intentionally excluded)
+    const MODE_SETTING_KEYS = [
+        "preferredTheme",
+        "selectedTheme",
+        "customThemeColor",
+        "LoadingScreenColor",
+        "accentLightTintColor",
+        "bgOpacity",
+        "hideClockVisible",
+        "clocktype",
+        "digitalCheckboxState",
+        "hourcheckboxState",
+        "hourformat",
+        "greetingEnabled",
+        "timeformatField",
+        "greetingField",
+        "userTextCheckboxState",
+        "userText",
+        "shortcutsCheckboxState",
+        "shortcutsDisplayStatus",
+        "shortcutEditField",
+        "adaptiveIconToggle",
+        "adaptiveIconField",
+        "mostVisitedCheckboxState",
+        "mostVisitedCount",
+        "aiToolsCheckboxState",
+        "aiToolsDisplayStatus",
+        "googleAppsCheckboxState",
+        "googleAppsDisplayStatus",
+        "microsoftAppsCheckboxState",
+        "microsoftAppsDisplayStatus",
+        "bookmarksCheckboxState",
+        "bookmarksDisplayStatus",
+        "todoListCheckboxState",
+        "todoListDisplayStatus",
+        "hideWeatherCheckboxState",
+        "hideWeatherCard",
+        "minMaxTempCheckboxState",
+        "fahrenheitCheckboxState",
+        "micIconVisible",
+        "aiModeIconVisible",
+        "showShortcutSwitch",
+        "dailyQuoteEnabled"
+    ];
+
+    function getSnapshotKey(mode) {
+        return mode === "work" ? "workModeSettingsSnapshot" : "chillModeSettingsSnapshot";
+    }
+
+    function captureModeSettings() {
+        const snapshot = {};
+        MODE_SETTING_KEYS.forEach(key => {
+            const val = localStorage.getItem(key);
+            if (val !== null) {
+                snapshot[key] = val;
+            }
+        });
+        return snapshot;
+    }
+
+    function saveModeSnapshot(mode) {
+        localStorage.setItem(getSnapshotKey(mode), JSON.stringify(captureModeSettings()));
+    }
+
+    function restoreModeSnapshot(mode) {
+        const raw = localStorage.getItem(getSnapshotKey(mode));
+        if (!raw) {
+            if (mode === "work") {
+                // Sensible initial defaults for Work Mode on first activation
+                localStorage.setItem("clocktype", "digital");
+                localStorage.setItem("digitalCheckboxState", "checked");
+                localStorage.setItem("timeformatField", "active");
+                localStorage.setItem("greetingField", "active");
+            }
+            return;
+        }
+        try {
+            const snapshot = JSON.parse(raw);
+            MODE_SETTING_KEYS.forEach(key => {
+                if (Object.prototype.hasOwnProperty.call(snapshot, key) && typeof snapshot[key] === "string") {
+                    localStorage.setItem(key, snapshot[key]);
+                } else {
+                    localStorage.removeItem(key);
+                }
+            });
+        } catch {
+            // Ignore malformed snapshot
+        }
+    }
+
     function getWorkspaceMode() {
         return localStorage.getItem(MODE_KEY) === "work" ? "work" : DEFAULT_MODE;
     }
 
-    function applyWorkspaceMode(mode, { emit = true } = {}) {
+    function applyWorkspaceMode(mode, { emit = true, switchSettings = false } = {}) {
+        const previousMode = getWorkspaceMode();
         const normalized = mode === "work" ? "work" : "chill";
+
+        if (switchSettings && previousMode !== normalized) {
+            saveModeSnapshot(previousMode);
+            restoreModeSnapshot(normalized);
+            localStorage.setItem(MODE_KEY, normalized);
+            location.reload();
+            return;
+        }
+
         localStorage.setItem(MODE_KEY, normalized);
         document.documentElement.setAttribute("data-mode", normalized);
         if (document.body) {
@@ -40,6 +141,11 @@
         }
     }
 
+    // Keep active mode's snapshot up to date before leaving/reloading
+    window.addEventListener("beforeunload", () => {
+        saveModeSnapshot(getWorkspaceMode());
+    });
+
     // Expose helpers for other scripts
     globalThis.getWorkspaceMode = getWorkspaceMode;
     globalThis.applyWorkspaceMode = applyWorkspaceMode;
@@ -47,7 +153,7 @@
     document.addEventListener("DOMContentLoaded", function () {
         const segment = document.getElementById("modeSegment");
         const initialMode = getWorkspaceMode();
-        applyWorkspaceMode(initialMode, { emit: true });
+        applyWorkspaceMode(initialMode, { emit: true, switchSettings: false });
 
         if (segment) {
             const buttons = Array.from(segment.querySelectorAll(".modeSegBtn"));
@@ -56,7 +162,7 @@
                 btn.addEventListener("click", () => {
                     const targetMode = btn.dataset.mode;
                     if (targetMode !== getWorkspaceMode()) {
-                        applyWorkspaceMode(targetMode, { emit: true });
+                        applyWorkspaceMode(targetMode, { emit: true, switchSettings: true });
                     }
                 });
 
@@ -76,7 +182,9 @@
                         event.preventDefault();
                         const targetBtn = buttons[nextIdx];
                         targetBtn.focus();
-                        applyWorkspaceMode(targetBtn.dataset.mode, { emit: true });
+                        if (targetBtn.dataset.mode !== getWorkspaceMode()) {
+                            applyWorkspaceMode(targetBtn.dataset.mode, { emit: true, switchSettings: true });
+                        }
                     }
                 });
             });
