@@ -8024,6 +8024,11 @@ body:has(.googleAppsCont[style*="display: flex"]) .microsoft-icon-container {
 	fill: var(--accentLightTint-dark);
 }
 
+/* Hide entries that belong only to the other workspace mode in Edit Shortcuts */
+.shortcutSettingsEntry.mode-hidden-entry {
+	display: none !important;
+}
+
 /* ----- Pin to Work Button in Edit Shortcuts ----- */
 .pinWorkButton {
 	fill: var(--textColorDark-blue);
