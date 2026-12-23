@@ -223,6 +223,8 @@ const bn = {
     "chillModeBtn": "চিল মোড",
     "pinToWork": "ওয়ার্ক মোডে পিন করুন",
     "unpinFromWork": "ওয়ার্ক মোড থেকে আনপিন করুন",
+    "pinToChill": "চিল মোডে পিন করুন",
+    "unpinFromChill": "চিল মোড থেকে আনপিন করুন",
     "workShortcutsEmptyTitle": "কোনো ওয়ার্ক শর্টকাট পিন করা নেই",
     "workShortcutsEmptyHint": "শর্টকাট সম্পাদনা খুলে ওয়ার্ক মোডে দেখাতে চান এমন সাইটে পিন আইকনে ক্লিক করুন।",
     "manageWorkShortcuts": "ওয়ার্ক শর্টকাট পিন করুন",

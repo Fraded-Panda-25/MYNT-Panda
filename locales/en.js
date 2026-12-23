@@ -221,6 +221,8 @@ const en = {
     "chillModeBtn": "Chill Mode",
     "pinToWork": "Pin to Work",
     "unpinFromWork": "Unpin from Work",
+    "pinToChill": "Pin to Chill",
+    "unpinFromChill": "Unpin from Chill",
     "workShortcutsEmptyTitle": "No work shortcuts pinned yet",
     "workShortcutsEmptyHint": "Open Edit Shortcuts and click the pin icon on sites you want in Work Mode.",
     "manageWorkShortcuts": "Pin Work Shortcuts",
