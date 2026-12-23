@@ -8270,7 +8270,7 @@ html[data-mode="work"] body {
 	flex-direction: column;
 	justify-content: flex-start;
 	align-items: center;
-	padding: 86px 24px 86px;
+	padding: 86px 24px 0;
 	overflow-y: auto;
 	overflow-x: hidden;
 	box-sizing: border-box;
@@ -8307,13 +8307,16 @@ html[data-mode="work"] .workTodoSlot {
 html[data-mode="work"] #shortcuts-section {
 	position: relative;
 	top: auto;
-	bottom: auto;
-	inset-inline-start: auto;
-	inset-inline-end: auto;
+	bottom: 0;
+	inset-inline-start: 0;
+	inset-inline-end: 0;
+	width: 100%;
 	margin-top: auto;
-	padding-top: 20px;
+	padding-top: 16px;
 	max-height: none;
 	overflow: visible;
+	display: flex;
+	justify-content: center;
 	z-index: 1;
 }
 
@@ -8498,6 +8501,6 @@ body[data-bg="wallpaper"] #todoContainer.work-mode-panel {
 	}
 
 	html[data-mode="work"] body {
-		padding: 74px 12px 100px;
+		padding: 74px 12px 0;
 	}
 }
