@@ -658,8 +658,13 @@ body[data-bg="wallpaper"] .bookmark-button {
 	);
 }
 
-.bookmark-button:has(~ .googleAppsCont[style="display: flex;"]) {
-	inset-inline-end: calc(2 * var(--gap) + 36px);
+.bookmark-button:has(~ .topAppsLaunchers .googleAppsCont[style*="display: flex"]):has(~ .topAppsLaunchers .microsoftAppsCont[style*="display: flex"]) {
+	inset-inline-end: calc(2 * var(--gap) + 84px);
+}
+
+.bookmark-button:has(~ .topAppsLaunchers .googleAppsCont[style*="display: flex"]),
+.bookmark-button:has(~ .topAppsLaunchers .microsoftAppsCont[style*="display: flex"]) {
+	inset-inline-end: calc(2 * var(--gap) + 40px);
 }
 
 .bookmark-button:hover .tooltip-text {
@@ -7957,7 +7962,12 @@ body[data-bg="wallpaper"] .modeSegment {
 }
 
 .microsoft-icon-container {
-	max-width: 310px;
+	width: fit-content;
+	inset-inline-end: 15px;
+}
+
+body:has(.googleAppsCont[style*="display: flex"]) .microsoft-icon-container {
+	inset-inline-end: 60px;
 }
 
 .black-theme .microsoft-icon rect {
@@ -8223,13 +8233,17 @@ body[data-bg="wallpaper"] .focusTimerCard {
 	display: none;
 }
 
+html[data-mode="work"] #hideWeather {
+	display: none !important;
+}
+
 html[data-mode="work"] body {
 	height: auto;
 	min-height: 100vh;
 	flex-direction: column;
 	justify-content: flex-start;
 	align-items: center;
-	padding: 86px 20px 110px;
+	padding: 86px 20px 104px;
 	overflow-y: auto;
 	overflow-x: hidden;
 	box-sizing: border-box;
@@ -8243,8 +8257,20 @@ html[data-mode="work"] .centerDiv {
 	gap: 24px;
 	width: min(1240px, 100%);
 	max-width: 100%;
-	padding-bottom: 24px;
+	padding-bottom: 12px;
 	box-sizing: border-box;
+}
+
+html[data-mode="work"] #shortcuts-section {
+	position: relative;
+	top: auto;
+	bottom: auto;
+	inset-inline-start: auto;
+	inset-inline-end: auto;
+	margin-top: 16px;
+	max-height: none;
+	overflow: visible;
+	z-index: 1;
 }
 
 html[data-mode="work"] .focusTimerCard {
@@ -8401,13 +8427,13 @@ body[data-bg="wallpaper"] #todoContainer.work-mode-panel {
 	}
 
 	.modeSegment {
-		min-width: 186px;
+		min-width: 164px;
 		padding: 3px;
 	}
 
 	.modeSegBtn {
-		font-size: 0.78rem;
-		padding: 7px 12px;
+		font-size: 0.75rem;
+		padding: 6px 10px;
 	}
 
 	.topAppsLaunchers {
@@ -8418,6 +8444,19 @@ body[data-bg="wallpaper"] #todoContainer.work-mode-panel {
 	.topAppsLaunchers .dot-icon {
 		width: 30px;
 		height: 30px;
+	}
+
+	.bookmark-button:has(~ .topAppsLaunchers .googleAppsCont[style*="display: flex"]):has(~ .topAppsLaunchers .microsoftAppsCont[style*="display: flex"]) {
+		inset-inline-end: calc(var(--gap) + 68px);
+	}
+
+	.bookmark-button:has(~ .topAppsLaunchers .googleAppsCont[style*="display: flex"]),
+	.bookmark-button:has(~ .topAppsLaunchers .microsoftAppsCont[style*="display: flex"]) {
+		inset-inline-end: calc(var(--gap) + 34px);
+	}
+
+	body:has(.googleAppsCont[style*="display: flex"]) .microsoft-icon-container {
+		inset-inline-end: 15px;
 	}
 
 	html[data-mode="work"] body {
