@@ -7815,3 +7815,612 @@ body[data-bg="wallpaper"] .dropdown-content {
 	}
 }
 /* ----------------- End of Custom select ----------------- */
+
+
+/* ===================================================================== */
+/* Work Mode / Chill Mode, Microsoft Apps Launcher, Focus Timer & To-Do  */
+/* ===================================================================== */
+
+/* ----- Top-Center Segmented Control (Work Mode / Chill Mode) ----- */
+.modeSegmentWrapper {
+	position: fixed;
+	top: calc(var(--gap) + 10px);
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 4;
+	pointer-events: auto;
+}
+
+.modeSegment {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	min-width: 224px;
+	padding: 4px;
+	border-radius: 999px;
+	background: color-mix(
+		in srgb,
+		var(--accentLightTint-blue) 88%,
+		var(--bg-color-blue)
+	);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	transition: background 0.25s ease;
+}
+
+body[data-bg="wallpaper"] .modeSegment {
+	background: color-mix(
+		in srgb,
+		var(--accentLightTint-blue) calc(var(--transparency) * 2),
+		transparent
+	);
+}
+
+.modeIndicator {
+	position: absolute;
+	top: 4px;
+	bottom: 4px;
+	left: 4px;
+	width: calc((100% - 8px) / 2);
+	border-radius: 999px;
+	background: var(--darkColor-blue);
+	transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+	z-index: 0;
+}
+
+.modeSegment[data-active="work"] .modeIndicator {
+	transform: translateX(0%);
+}
+
+.modeSegment[data-active="chill"] .modeIndicator {
+	transform: translateX(100%);
+}
+
+.modeSegBtn {
+	position: relative;
+	z-index: 1;
+	border: none;
+	background: transparent;
+	color: var(--textColorDark-blue);
+	font-family: inherit;
+	font-size: 0.85rem;
+	font-weight: 600;
+	padding: 8px 16px;
+	border-radius: 999px;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: color 0.22s ease;
+	line-height: 1.1;
+}
+
+.modeSegBtn[aria-selected="true"] {
+	color: #ffffff;
+}
+
+.modeSegBtn:focus-visible {
+	outline: 2px solid var(--darkerColor-blue);
+	outline-offset: 2px;
+}
+
+.black-theme .modeSegment {
+	background: color-mix(in srgb, #2a2a2a 88%, transparent);
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.black-theme .modeIndicator {
+	background: #e2e2e2;
+}
+
+.black-theme .modeSegBtn {
+	color: #d0d0d0;
+}
+
+.black-theme .modeSegBtn[aria-selected="true"] {
+	color: #181818;
+}
+
+/* ----- Top-Right Apps Launchers (Microsoft + Google side by side) ----- */
+.topAppsLaunchers {
+	position: fixed;
+	top: var(--gap);
+	inset-inline-end: var(--gap);
+	margin: 10px;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+	z-index: 2;
+}
+
+.topAppsLaunchers .googleAppsCont,
+.topAppsLaunchers .microsoftAppsCont {
+	position: relative;
+	top: auto;
+	inset-inline-end: auto;
+	margin: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+}
+
+.microsoftAppsCont:hover .tooltip-text {
+	visibility: visible;
+	opacity: 1;
+}
+
+.microsoft-icon rect {
+	fill: var(--darkColor-blue);
+}
+
+.microsoft-icon-container {
+	max-width: 310px;
+}
+
+.black-theme .microsoft-icon rect {
+	fill: var(--accentLightTint-dark);
+}
+
+/* ----- Pin to Work Button in Edit Shortcuts ----- */
+.pinWorkButton {
+	fill: var(--textColorDark-blue);
+	color: var(--textColorDark-blue);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 42px;
+	height: 42px;
+	background: rgba(255, 255, 255, 0.4);
+	border: none;
+	border-radius: 7px;
+	cursor: pointer;
+	transition: background 0.25s ease, fill 0.25s ease, color 0.25s ease;
+}
+
+.pinWorkButton svg {
+	pointer-events: none;
+	transform: rotate(35deg);
+	transition: transform 0.2s ease;
+}
+
+.pinWorkButton.pinned {
+	background: var(--darkColor-blue);
+	fill: #ffffff;
+	color: #ffffff;
+}
+
+.pinWorkButton.pinned svg {
+	transform: rotate(0deg);
+}
+
+.pinWorkButton:hover {
+	background: var(--darkColor-blue);
+	fill: #ffffff;
+	color: #ffffff;
+}
+
+.black-theme .pinWorkButton {
+	background: rgba(255, 255, 255, 0.12);
+	fill: #e0e0e0;
+}
+
+.black-theme .pinWorkButton.pinned,
+.black-theme .pinWorkButton:hover {
+	background: var(--accentLightTint-dark);
+	fill: #1b1b1b;
+}
+
+/* ----- To-Do List Completion Indicator & Progress Bar ----- */
+.todo-progress-wrapper {
+	width: 100%;
+	padding: 0 8px;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.todo-progress-text {
+	font-size: 0.78rem;
+	font-weight: 500;
+	color: var(--textColorDark-blue);
+	opacity: 0.85;
+	text-align: center;
+}
+
+.black-theme .todo-progress-text {
+	color: #e0e0e0;
+}
+
+.todo-progress-track {
+	width: 100%;
+	height: 6px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--darkColor-blue) 18%, transparent);
+	overflow: hidden;
+}
+
+.black-theme .todo-progress-track {
+	background: rgba(255, 255, 255, 0.16);
+}
+
+.todo-progress-bar {
+	height: 100%;
+	width: 0%;
+	border-radius: 999px;
+	background: var(--darkColor-blue);
+	transition: width 0.3s ease;
+}
+
+.black-theme .todo-progress-bar {
+	background: #cfcfcf;
+}
+
+/* ----- Focus / Pomodoro Timer Card (Work Mode only) ----- */
+.focusTimerCard {
+	display: none;
+	margin-top: var(--gap);
+	padding: 14px 18px;
+	border-radius: 20px;
+	background-color: var(--accentLightTint-blue);
+	flex-direction: column;
+	gap: 10px;
+	box-sizing: border-box;
+}
+
+body[data-bg="wallpaper"] .focusTimerCard {
+	background-color: color-mix(
+		in srgb,
+		var(--accentLightTint-blue) calc(var(--transparency) * 2),
+		transparent
+	);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+}
+
+.black-theme .focusTimerCard {
+	background-color: #242424;
+}
+
+.focusTimerHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.focusTimerTitle {
+	font-size: 0.88rem;
+	font-weight: 600;
+	color: var(--textColorDark-blue);
+}
+
+.black-theme .focusTimerTitle {
+	color: #ececec;
+}
+
+.focusTimerModes {
+	display: inline-flex;
+	gap: 4px;
+	padding: 3px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--bg-color-blue) 75%, transparent);
+}
+
+.black-theme .focusTimerModes {
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.focusTimerModeBtn {
+	border: none;
+	background: transparent;
+	color: var(--textColorDark-blue);
+	font-family: inherit;
+	font-size: 0.74rem;
+	font-weight: 600;
+	padding: 4px 10px;
+	border-radius: 999px;
+	cursor: pointer;
+	transition: background 0.2s ease, color 0.2s ease;
+}
+
+.focusTimerModeBtn.active {
+	background: var(--darkColor-blue);
+	color: #ffffff;
+}
+
+.black-theme .focusTimerModeBtn {
+	color: #d4d4d4;
+}
+
+.black-theme .focusTimerModeBtn.active {
+	background: #e2e2e2;
+	color: #181818;
+}
+
+.focusTimerBody {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.focusTimerDisplay {
+	font-size: 1.75rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.03em;
+	color: var(--darkColor-blue);
+}
+
+.black-theme .focusTimerDisplay {
+	color: #f0f0f0;
+}
+
+.focusTimerControls {
+	display: flex;
+	gap: 8px;
+}
+
+.focusTimerBtn {
+	border: none;
+	border-radius: 999px;
+	padding: 7px 14px;
+	font-family: inherit;
+	font-size: 0.8rem;
+	font-weight: 600;
+	cursor: pointer;
+	background: color-mix(in srgb, var(--bg-color-blue) 80%, transparent);
+	color: var(--textColorDark-blue);
+	transition: opacity 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.focusTimerBtn.primary {
+	background: var(--darkColor-blue);
+	color: #ffffff;
+}
+
+.focusTimerBtn:hover {
+	opacity: 0.9;
+}
+
+.black-theme .focusTimerBtn {
+	background: #383838;
+	color: #e8e8e8;
+}
+
+.black-theme .focusTimerBtn.primary {
+	background: #e2e2e2;
+	color: #181818;
+}
+
+.focusTimerProgressTrack {
+	width: 100%;
+	height: 4px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--darkColor-blue) 16%, transparent);
+	overflow: hidden;
+}
+
+.focusTimerProgressBar {
+	height: 100%;
+	width: 0%;
+	background: var(--darkColor-blue);
+	border-radius: 999px;
+	transition: width 0.5s linear;
+}
+
+.black-theme .focusTimerProgressBar {
+	background: #cfcfcf;
+}
+
+/* ----- Work Mode Dashboard Layout ----- */
+.workTodoSlot {
+	display: none;
+}
+
+html[data-mode="work"] body {
+	height: auto;
+	min-height: 100vh;
+	flex-direction: column;
+	justify-content: flex-start;
+	align-items: center;
+	padding: 86px 20px 110px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	box-sizing: border-box;
+}
+
+html[data-mode="work"] .centerDiv {
+	display: grid;
+	grid-template-columns: auto minmax(340px, 460px) minmax(320px, 380px);
+	align-items: start;
+	justify-content: center;
+	gap: 24px;
+	width: min(1240px, 100%);
+	max-width: 100%;
+	padding-bottom: 24px;
+	box-sizing: border-box;
+}
+
+html[data-mode="work"] .focusTimerCard {
+	display: flex;
+}
+
+html[data-mode="work"] .workTodoSlot {
+	display: block;
+	width: 100%;
+}
+
+/* Permanently expanded To-Do panel in Work Mode (NO fixed max-height, NO internal scroll) */
+html[data-mode="work"] #todoListCont {
+	display: none !important;
+}
+
+html[data-mode="work"] #todoContainer.work-mode-panel {
+	position: relative !important;
+	top: auto !important;
+	left: auto !important;
+	right: auto !important;
+	display: grid !important;
+	grid-template-columns: 1fr;
+	width: 100%;
+	max-height: none !important;
+	overflow: visible !important;
+	padding: 16px 12px 14px;
+	border-radius: 26px;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+	border: 6px solid var(--bg-color-blue);
+	transform: none !important;
+	animation: none !important;
+	z-index: 1;
+}
+
+html[data-mode="work"] #todoContainer.work-mode-panel .todolist {
+	width: 100%;
+	max-height: none !important;
+	overflow: visible !important;
+}
+
+body[data-bg="wallpaper"] #todoContainer.work-mode-panel {
+	background-color: color-mix(
+		in srgb,
+		var(--accentLightTint-blue) calc(var(--transparency) * 2),
+		transparent
+	);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+}
+
+.black-theme #todoContainer.work-mode-panel {
+	background-color: #202020;
+	border-color: #161616;
+}
+
+/* Work Mode empty shortcuts state */
+.shortcutsContainer.work-empty {
+	padding: 0;
+	justify-content: center;
+}
+
+.work-shortcuts-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 8px;
+	padding: 14px 22px;
+	max-width: 440px;
+	border-radius: 20px;
+	background: color-mix(
+		in srgb,
+		var(--accentLightTint-blue) 88%,
+		transparent
+	);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+	backdrop-filter: blur(8px);
+}
+
+.black-theme .work-shortcuts-empty {
+	background: rgba(34, 34, 34, 0.9);
+	color: #ececec;
+}
+
+.work-empty-title {
+	margin: 0;
+	font-size: 0.92rem;
+	font-weight: 600;
+	color: var(--textColorDark-blue);
+}
+
+.work-empty-hint {
+	margin: 0;
+	font-size: 0.78rem;
+	line-height: 1.35;
+	color: var(--textColorDark-blue);
+	opacity: 0.8;
+}
+
+.black-theme .work-empty-title,
+.black-theme .work-empty-hint {
+	color: #e4e4e4;
+}
+
+.work-empty-btn {
+	margin-top: 4px;
+	border: none;
+	border-radius: 999px;
+	padding: 7px 16px;
+	font-family: inherit;
+	font-size: 0.8rem;
+	font-weight: 600;
+	cursor: pointer;
+	background: var(--darkColor-blue);
+	color: #ffffff;
+	transition: opacity 0.2s ease;
+}
+
+.work-empty-btn:hover {
+	opacity: 0.9;
+}
+
+.black-theme .work-empty-btn {
+	background: #e2e2e2;
+	color: #181818;
+}
+
+/* ----- Responsive Breakpoints ----- */
+@media (max-width: 1120px) {
+	html[data-mode="work"] .centerDiv {
+		grid-template-columns: minmax(0, 560px);
+		justify-items: center;
+		gap: 20px;
+	}
+
+	html[data-mode="work"] .leftDiv,
+	html[data-mode="work"] .rightDiv,
+	html[data-mode="work"] .workTodoSlot {
+		width: 100%;
+		max-width: 560px;
+	}
+
+	html[data-mode="work"] .leftDiv {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+}
+
+@media (max-width: 680px) {
+	.modeSegmentWrapper {
+		top: calc(var(--gap) + 6px);
+	}
+
+	.modeSegment {
+		min-width: 186px;
+		padding: 3px;
+	}
+
+	.modeSegBtn {
+		font-size: 0.78rem;
+		padding: 7px 12px;
+	}
+
+	.topAppsLaunchers {
+		gap: 4px;
+		margin: 6px;
+	}
+
+	.topAppsLaunchers .dot-icon {
+		width: 30px;
+		height: 30px;
+	}
+
+	html[data-mode="work"] body {
+		padding: 74px 12px 100px;
+	}
+}

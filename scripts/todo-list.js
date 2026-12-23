@@ -182,6 +182,70 @@ todoulList.addEventListener("click", (event) => {
 // Save JSON to local Storage
 function SaveToDoData() {
     localStorage.setItem("todoList", JSON.stringify(todoList));
+    updateTodoProgress();
+}
+
+// Update completion counter and progress bar
+function updateTodoProgress() {
+    const progressText = document.getElementById("todoProgressText");
+    const progressBar = document.getElementById("todoProgressBar");
+    if (!progressText || !progressBar) return;
+
+    const items = Object.values(todoList);
+    const total = items.length;
+    const completed = items.filter(item => item && item.status === "completed").length;
+    const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+    const lang = typeof currentLanguage !== "undefined" ? currentLanguage : (localStorage.getItem("selectedLanguage") || "en");
+    const fmt = (n) => (typeof localizeNumbers === "function" ? localizeNumbers(String(n), lang) : String(n));
+    const template = typeof getTranslation === "function"
+        ? getTranslation("todoProgressLabel", "{completed} of {total} tasks completed")
+        : "{completed} of {total} tasks completed";
+
+    progressText.textContent = template
+        .replace("{completed}", fmt(completed))
+        .replace("{total}", fmt(total));
+    progressBar.style.width = `${pct}%`;
+    progressBar.parentElement?.setAttribute("aria-valuenow", String(pct));
+}
+
+// Helper to check active workspace mode
+function isTodoWorkMode() {
+    return (typeof getWorkspaceMode === "function" ? getWorkspaceMode() : localStorage.getItem("workspaceMode")) === "work";
+}
+
+// Mount or unmount the single To-Do container between Work Mode panel and Chill Mode popup
+function syncTodoModeLayout(mode) {
+    const workSlot = document.getElementById("workTodoSlot");
+    const todoListCheckbox = document.getElementById("todoListCheckbox");
+    const isWork = mode === "work";
+
+    if (isWork) {
+        if (workSlot && todoContainer.parentElement !== workSlot) {
+            workSlot.appendChild(todoContainer);
+        }
+        todoContainer.classList.add("work-mode-panel");
+        todoContainer.style.display = "grid";
+        todoContainer.style.animation = "none";
+        todoListCont.style.display = "none";
+        todoListCont.classList.remove("menu-open");
+    } else {
+        if (todoContainer.parentElement !== todoListCont.parentElement) {
+            todoListCont.insertAdjacentElement("afterend", todoContainer);
+        }
+        todoContainer.classList.remove("work-mode-panel");
+        todoContainer.style.display = "none";
+        todoContainer.style.animation = "";
+        todoListCont.classList.remove("menu-open");
+
+        if (todoListCheckbox) {
+            todoListCont.style.display = todoListCheckbox.checked ? "flex" : "none";
+        } else {
+            loadDisplayStatus("todoListDisplayStatus", todoListCont);
+        }
+    }
+
+    updateTodoProgress();
 }
 
 // Fetch saved JSON and create list items using it
@@ -197,6 +261,7 @@ function ShowToDoList() {
         }
 
         todoulList.appendChild(fragment); // Append all `li` to the `ul` at once
+        updateTodoProgress();
     } catch (error) {
         console.warn("Unable to load saved to-do items; resetting stored data:", error);
         localStorage.setItem("todoList", "{}"); // Reset corrupted data
@@ -228,8 +293,10 @@ if (todoLastUpdateDate === todoCurrentDate) {
     ShowToDoList();
 }
 
-// Toggle menu and tooltip visibility
+// Toggle menu and tooltip visibility (Chill Mode popup only)
 todoListCont.addEventListener("click", function (event) {
+    if (isTodoWorkMode()) return;
+
     const isMenuVisible = todoContainer.style.display === "grid";
 
     // Toggle menu visibility
@@ -246,8 +313,10 @@ todoListCont.addEventListener("click", function (event) {
     }
 });
 
-// Close menu when clicking outside
+// Close menu when clicking outside (Chill Mode popup only)
 document.addEventListener("click", function (event) {
+    if (isTodoWorkMode()) return;
+
     const isClickInside =
         todoContainer.contains(event.target) || todoListCont.contains(event.target) || event.target.classList.contains("todoremovebtn");
 
@@ -266,7 +335,7 @@ document.addEventListener("DOMContentLoaded", function () {
     todoListCheckbox.addEventListener("change", function () {
         saveCheckboxState("todoListCheckboxState", todoListCheckbox);
         if (todoListCheckbox.checked) {
-            todoListCont.style.display = "flex";
+            if (!isTodoWorkMode()) todoListCont.style.display = "flex";
             saveDisplayStatus("todoListDisplayStatus", "flex");
         } else {
             todoListCont.style.display = "none";
@@ -276,4 +345,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     loadCheckboxState("todoListCheckboxState", todoListCheckbox);
     loadDisplayStatus("todoListDisplayStatus", todoListCont);
+
+    // Sync layout for initial mode and subsequent switches
+    syncTodoModeLayout(isTodoWorkMode() ? "work" : "chill");
+
+    document.addEventListener("workspaceModeChange", function (event) {
+        syncTodoModeLayout(event.detail?.mode || "chill");
+    });
+
+    window.addEventListener("load", function () {
+        updateTodoProgress();
+    });
 });

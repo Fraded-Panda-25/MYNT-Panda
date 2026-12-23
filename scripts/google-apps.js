@@ -14,6 +14,11 @@ const googleAppsCont = document.getElementById("googleAppsCont");
 googleAppsCont.addEventListener("click", function (event) {
     const isMenuVisible = iconContainer.style.display === "grid";
 
+    // Close Microsoft Apps menu if open to avoid overlap
+    if (!isMenuVisible && typeof globalThis.closeMicrosoftAppsMenu === "function") {
+        globalThis.closeMicrosoftAppsMenu();
+    }
+
     // Toggle menu visibility
     iconContainer.style.display = isMenuVisible ? "none" : "grid";
 

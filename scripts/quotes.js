@@ -364,36 +364,23 @@ document.addEventListener("DOMContentLoaded", () => {
     // Function to update quotes visibility and handle state changes
     const updateMotivationalQuotesState = () => {
         const isHideSearchWithEnabled = hideSearchWith.checked;
-        const isMotivationalQuotesEnabled = motivationalQuotesCheckbox.checked;
 
-        // Save state to localStorage
-        localStorage.setItem("motivationalQuotesVisible", isMotivationalQuotesEnabled);
+        // Motivational quotes remain always visible in both Work Mode and Chill Mode
+        motivationalQuotesCheckbox.checked = true;
+        localStorage.setItem("motivationalQuotesVisible", true);
+        motivationalQuotesCont.style.display = "flex";
 
-        // Handle visibility based on settings
-        if (!isHideSearchWithEnabled) {
-            quotesToggle.classList.add("inactive");
-            quotesOptions.classList.add("not-applicable");
-            quotesOptions.inert = true;
-            motivationalQuotesCont.style.display = "none";
-            clearQuotesStorage();
-            return;
+        // Preserve existing Hide Search Engines UI behavior strictly
+        if (searchWithContainer) {
+            searchWithContainer.style.display = isHideSearchWithEnabled ? "none" : "flex";
         }
 
-        // Update UI visibility
+        // Keep quote options active so Daily Quote stays configurable
         quotesToggle.classList.remove("inactive");
-        searchWithContainer.style.display = isMotivationalQuotesEnabled ? "none" : "flex";
-        motivationalQuotesCont.style.display = isMotivationalQuotesEnabled ? "flex" : "none";
+        quotesOptions.classList.remove("not-applicable");
+        quotesOptions.inert = false;
 
-        // Show/hide Daily Quote option based on whether quotes are enabled
-        quotesOptions.classList.toggle("not-applicable", !isMotivationalQuotesEnabled);
-        quotesOptions.inert = !isMotivationalQuotesEnabled;
-
-        // Load quotes if motivational quotes are enabled
-        if (isMotivationalQuotesEnabled) {
-            loadAndDisplayQuote(false);
-        } else {
-            clearQuotesStorage();
-        }
+        loadAndDisplayQuote(false);
     };
 
     // Handle daily quote toggle changes

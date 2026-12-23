@@ -211,6 +211,29 @@ const en = {
     "googleAppsMenuText": "Google Apps",
     "googleAppsMenuInfo": "Show shortcuts for Google Apps",
 
+    // Microsoft Apps
+    "microsoftAppsHover": "Microsoft Apps",
+    "microsoftAppsMenuText": "Microsoft Apps",
+    "microsoftAppsMenuInfo": "Show shortcuts for Microsoft Apps",
+
+    // Work & Chill Mode
+    "workModeBtn": "Work Mode",
+    "chillModeBtn": "Chill Mode",
+    "pinToWork": "Pin to Work",
+    "unpinFromWork": "Unpin from Work",
+    "workShortcutsEmptyTitle": "No work shortcuts pinned yet",
+    "workShortcutsEmptyHint": "Open Edit Shortcuts and click the pin icon on sites you want in Work Mode.",
+    "manageWorkShortcuts": "Pin Work Shortcuts",
+    "todoProgressLabel": "{completed} of {total} tasks completed",
+
+    // Focus Timer
+    "focusTimerTitle": "Focus Timer",
+    "focusSessionBtn": "Focus 25m",
+    "breakSessionBtn": "Break 5m",
+    "focusStart": "Start",
+    "focusPause": "Pause",
+    "focusTimerReset": "Reset",
+
     // Clock
     "clockSectionTitle": "Clock",
     "hideClockBox": "Hide Clock",

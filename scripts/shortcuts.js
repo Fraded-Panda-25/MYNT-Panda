@@ -380,25 +380,29 @@ document.addEventListener("DOMContentLoaded", function () {
         }, 800);
     }
 
+    // Helper to check active workspace mode
+    function isWorkMode() {
+        return (typeof getWorkspaceMode === "function" ? getWorkspaceMode() : localStorage.getItem("workspaceMode")) === "work";
+    }
+
     // Loads shortcuts from localStorage or uses presets if none exist
     function loadShortcuts() {
-        const amount = localStorage.getItem("shortcutAmount") || presets.length;
+        const amount = parseInt(localStorage.getItem("shortcutAmount"), 10) || presets.length;
         const deleteInactive = amount <= 1;
 
         shortcutsCache = [];
+        dom.shortcutsContainer.innerHTML = "";
 
         for (let i = 0; i < amount; i++) {
             const name = localStorage.getItem(`shortcutName${i}`) || (presets[i] ? presets[i].name : PLACEHOLDER.name);
             const url = localStorage.getItem(`shortcutURL${i}`) || (presets[i] ? presets[i].url : PLACEHOLDER.url);
             const icon = localStorage.getItem(`shortcutIcon${i}`) || "";
+            const workPinned = localStorage.getItem(`shortcutWorkPinned${i}`) === "true";
 
-            shortcutsCache.push({ name, url, icon });
+            shortcutsCache.push({ name, url, icon, workPinned });
 
-            const entry = createShortcutEntry(name, url, icon, deleteInactive, i);
+            const entry = createShortcutEntry(name, url, icon, deleteInactive, i, workPinned);
             dom.shortcutSettingsContainer.appendChild(entry);
-            if (dom.shortcutsCheckbox.checked) {
-                renderShortcut(name, url, icon, i);
-            }
         }
 
         // Disable new shortcut button if max reached
@@ -407,15 +411,27 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         setupDragAndDrop();
-        loadMostVisitedShortcuts();
+        renderAllShortcuts(shortcutsCache);
+    }
+
+    // Helper to update pin button label/tooltip/state
+    function updatePinWorkButtonState(button, pinned) {
+        const key = pinned ? "unpinFromWork" : "pinToWork";
+        const fallback = pinned ? "Unpin from Work" : "Pin to Work";
+        const label = getTranslation(key, fallback);
+        button.classList.toggle("pinned", pinned);
+        button.setAttribute("aria-pressed", pinned ? "true" : "false");
+        button.dataset.tooltip = label;
+        button.setAttribute("aria-label", label);
     }
 
     // Creates a shortcut entry element for the settings panel
-    function createShortcutEntry(name, url, iconUrl, deleteInactive, index) {
+    function createShortcutEntry(name, url, iconUrl, deleteInactive, index, workPinned = false) {
         const entry = document.createElement("div");
         entry.className = "shortcutSettingsEntry";
         entry.draggable = true;
         entry._index = index;
+        entry.dataset.workPinned = workPinned ? "true" : "false";
 
         entry.innerHTML = `
             <div class="grip-container" draggable="true">
@@ -440,6 +456,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 </div>
             </div>
             <div class="shortcutActions">
+                <button type="button" class="pinWorkButton has-tooltip ${workPinned ? 'pinned' : ''}" aria-pressed="${workPinned ? 'true' : 'false'}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
+                        <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2z"/>
+                    </svg>
+                </button>
                 <button type="button" class="uploadCustomIconButton has-tooltip">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
                         <path d="M12 3.5a.89.89 0 0 0-.641.27l-3.57 3.571a.895.895 0 0 0 1.265 1.265l2.051-2.051v8.577a.895.895 0 1 0 1.79 0V6.555l2.051 2.051a.895.895 0 0 0 1.266-1.265l-3.57-3.57A.91.91 0 0 0 12 3.5m-6.263 9.842c-.494 0-.895.4-.895.895v3.579A2.7 2.7 0 0 0 7.526 20.5h8.948a2.7 2.7 0 0 0 2.684-2.684v-3.58a.895.895 0 1 0-1.79 0v3.58c0 .505-.39.895-.894.895H7.526a.88.88 0 0 1-.894-.895v-3.58c0-.493-.401-.894-.895-.894"/>
@@ -457,6 +478,7 @@ document.addEventListener("DOMContentLoaded", function () {
         `;
 
         const inputs = entry.querySelectorAll("input.shortcutName, input.URL, input.iconURL");
+        const pinWorkBtn = entry.querySelector(".pinWorkButton");
         const uploadButton = entry.querySelector(".uploadCustomIconButton");
         const fileInput = entry.querySelector(".iconFileInput");
         const iconInput = entry.querySelector(".iconURL");
@@ -465,10 +487,19 @@ document.addEventListener("DOMContentLoaded", function () {
         attachInputListeners(inputs, entry);
 
         // Tooltip and accessible name
+        updatePinWorkButtonState(pinWorkBtn, workPinned);
         [[uploadButton, "uploadIcon"], [deleteBtn, "deleteShortcut"]].forEach(([button, key]) => {
             const text = getTranslation(key);
             button.dataset.tooltip = text;
             button.setAttribute("aria-label", text);
+        });
+
+        pinWorkBtn.addEventListener("click", () => {
+            const nextPinned = entry.dataset.workPinned !== "true";
+            entry.dataset.workPinned = nextPinned ? "true" : "false";
+            updatePinWorkButtonState(pinWorkBtn, nextPinned);
+            saveShortcut(entry);
+            renderAllShortcuts(shortcutsCache);
         });
 
         uploadButton.addEventListener("click", () => fileInput.click());
@@ -483,12 +514,7 @@ document.addEventListener("DOMContentLoaded", function () {
             iconInput.value = iconValue;
             try {
                 saveShortcut(entry);
-                renderShortcut(
-                    entry.querySelector(".shortcutName").value,
-                    entry.querySelector(".URL").value,
-                    iconInput.value,
-                    entry._index
-                );
+                renderAllShortcuts(shortcutsCache);
             } catch (err) {
                 console.error("Failed to save icon:", err);
                 iconInput.value = "";
@@ -533,6 +559,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Renders a shortcut in the main view
     function renderShortcut(name, url, icon, index) {
+        if (isWorkMode()) {
+            renderAllShortcuts(shortcutsCache);
+            return;
+        }
         if (!dom.shortcutsCheckbox.checked) return;
         const shortcut = createShortcutElement(name, url, icon, index);
         const existing = dom.shortcutsContainer.children[index];
@@ -867,7 +897,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const newOrder = Array.from(entries).map(entry => ({
             name: entry.querySelector(".shortcutName").value,
             url: entry.querySelector(".URL").value,
-            icon: entry.querySelector(".iconURL").value
+            icon: entry.querySelector(".iconURL").value,
+            workPinned: entry.dataset.workPinned === "true"
         }));
 
         // Only save if order has changed
@@ -876,6 +907,7 @@ document.addEventListener("DOMContentLoaded", function () {
             newOrder.forEach((item, index) => {
                 localStorage.setItem(`shortcutName${index}`, item.name);
                 localStorage.setItem(`shortcutURL${index}`, item.url);
+                localStorage.setItem(`shortcutWorkPinned${index}`, item.workPinned ? "true" : "false");
 
                 // Try to save icon, skip/clear if quota exceeded
                 try {
@@ -904,13 +936,69 @@ document.addEventListener("DOMContentLoaded", function () {
 
         return newOrder.some((item, index) => {
             const cached = shortcutsCache[index];
-            return item.name !== cached.name || item.url !== cached.url || (item.icon || "") !== (cached.icon || "");
+            return item.name !== cached.name ||
+                item.url !== cached.url ||
+                (item.icon || "") !== (cached.icon || "") ||
+                Boolean(item.workPinned) !== Boolean(cached.workPinned);
         });
+    }
+
+    // Renders empty state for Work Mode when no shortcuts are pinned
+    function createWorkEmptyState() {
+        const empty = document.createElement("div");
+        empty.className = "work-shortcuts-empty";
+
+        const title = document.createElement("p");
+        title.className = "work-empty-title";
+        title.textContent = getTranslation("workShortcutsEmptyTitle", "No work shortcuts pinned yet");
+
+        const hint = document.createElement("p");
+        hint.className = "work-empty-hint";
+        hint.textContent = getTranslation("workShortcutsEmptyHint", "Open Edit Shortcuts and click the pin icon on sites you want in Work Mode.");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "work-empty-btn";
+        btn.textContent = getTranslation("manageWorkShortcuts", "Pin Work Shortcuts");
+        btn.addEventListener("click", () => {
+            const menuBtn = document.getElementById("menuButton");
+            const shortcutEditBtn = document.getElementById("shortcutEditButton");
+            const menuBarEl = document.getElementById("menuBar");
+            if (menuBarEl && (menuBarEl.style.display === "none" || menuBarEl.style.display === "")) {
+                menuBtn?.click();
+                setTimeout(() => shortcutEditBtn?.click(), 80);
+            } else {
+                shortcutEditBtn?.click();
+            }
+        });
+
+        empty.append(title, hint, btn);
+        return empty;
     }
 
     // Renders all shortcuts in the main view
     function renderAllShortcuts(order) {
         dom.shortcutsContainer.innerHTML = "";
+
+        if (isWorkMode()) {
+            dom.shortcuts.style.display = "flex";
+            const pinnedItems = order.filter(item => item.workPinned);
+            if (pinnedItems.length === 0) {
+                dom.shortcutsContainer.classList.add("work-empty");
+                dom.shortcutsContainer.appendChild(createWorkEmptyState());
+                return;
+            }
+            dom.shortcutsContainer.classList.remove("work-empty");
+            const fragment = document.createDocumentFragment();
+            pinnedItems.forEach((item, index) => {
+                fragment.appendChild(createShortcutElement(item.name, item.url, item.icon, index));
+            });
+            dom.shortcutsContainer.appendChild(fragment);
+            return;
+        }
+
+        dom.shortcutsContainer.classList.remove("work-empty");
+        updateDockVisibility();
         if (dom.shortcutsCheckbox.checked) {
             const fragment = document.createDocumentFragment();
             order.forEach((item, index) => {
@@ -922,6 +1010,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function updateDockVisibility() {
+        if (isWorkMode()) {
+            dom.shortcuts.style.display = "flex";
+            return;
+        }
         const dockVisible = dom.shortcutsCheckbox.checked || Boolean(dom.mostVisitedCheckbox?.checked);
         dom.shortcuts.style.display = dockVisible ? "flex" : "none";
         saveDisplayStatus("shortcutsDisplayStatus", dockVisible ? "flex" : "none");
@@ -990,7 +1082,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const token = ++mostVisitedLoadToken;
         dom.shortcutsContainer.querySelectorAll(".most-visited-shortcut").forEach(el => el.remove());
 
-        if (!dom.mostVisitedCheckbox?.checked) return;
+        if (isWorkMode() || !dom.mostVisitedCheckbox?.checked) return;
 
         const api = isFirefox ? browser?.topSites : (isChromiumBased ? chrome?.topSites : null);
         if (!api?.get) return;
@@ -1096,12 +1188,11 @@ document.addEventListener("DOMContentLoaded", function () {
             dom.newShortcutButton.classList.add("inactive");
         }
 
-        const entry = createShortcutEntry(name, url, "", false, currentAmount);
+        const entry = createShortcutEntry(name, url, "", false, currentAmount, isWorkMode());
         dom.shortcutSettingsContainer.appendChild(entry);
 
         saveShortcut(entry);
-        renderShortcut(name, url, "", currentAmount);
-        loadMostVisitedShortcuts();
+        renderAllShortcuts(shortcutsCache);
     }
 
     // Deletes a shortcut
@@ -1112,7 +1203,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const index = entry._index;
         entry.remove();
         const rendered = dom.shortcutsContainer.children[index];
-        if (dom.shortcutsCheckbox.checked && rendered && !rendered.classList.contains("most-visited-shortcut")) {
+        if (!isWorkMode() && dom.shortcutsCheckbox.checked && rendered && !rendered.classList.contains("most-visited-shortcut")) {
             dom.shortcutsContainer.removeChild(rendered);
         }
 
@@ -1127,6 +1218,7 @@ document.addEventListener("DOMContentLoaded", function () {
         localStorage.removeItem(`shortcutName${currentAmount - 1}`);
         localStorage.removeItem(`shortcutURL${currentAmount - 1}`);
         localStorage.removeItem(`shortcutIcon${currentAmount - 1}`);
+        localStorage.removeItem(`shortcutWorkPinned${currentAmount - 1}`);
 
         if (currentAmount - 1 === 1) {
             document.querySelectorAll(".shortcutDelete button").forEach(b => {
@@ -1135,7 +1227,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         dom.newShortcutButton.classList.remove("inactive");
-        loadMostVisitedShortcuts();
+        renderAllShortcuts(shortcutsCache);
     }
 
     // Resets all shortcuts to default
@@ -1156,6 +1248,7 @@ document.addEventListener("DOMContentLoaded", function () {
             localStorage.removeItem(`shortcutName${i}`);
             localStorage.removeItem(`shortcutURL${i}`);
             localStorage.removeItem(`shortcutIcon${i}`);
+            localStorage.removeItem(`shortcutWorkPinned${i}`);
         }
         localStorage.removeItem("shortcutAmount");
 
@@ -1179,9 +1272,11 @@ document.addEventListener("DOMContentLoaded", function () {
         const url = entry.querySelector(".URL").value;
         const iconInput = entry.querySelector(".iconURL");
         const icon = iconInput.value || "";
+        const workPinned = entry.dataset.workPinned === "true";
 
         localStorage.setItem(`shortcutName${index}`, name);
         localStorage.setItem(`shortcutURL${index}`, url);
+        localStorage.setItem(`shortcutWorkPinned${index}`, workPinned ? "true" : "false");
 
         // Try to save icon separately to handle quota errors gracefully
         try {
@@ -1199,8 +1294,26 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
 
-        shortcutsCache[index] = { name, url, icon: iconInput.value || "" };
+        shortcutsCache[index] = { name, url, icon: iconInput.value || "", workPinned };
     }
+
+    // Re-render shortcuts when switching between Work Mode and Chill Mode
+    document.addEventListener("workspaceModeChange", () => {
+        renderAllShortcuts(shortcutsCache);
+    });
+
+    // Update pin button tooltips after language initialization
+    window.addEventListener("load", () => {
+        dom.shortcutSettingsContainer.querySelectorAll(".shortcutSettingsEntry").forEach(entry => {
+            const pinBtn = entry.querySelector(".pinWorkButton");
+            if (pinBtn) {
+                updatePinWorkButtonState(pinBtn, entry.dataset.workPinned === "true");
+            }
+        });
+        if (isWorkMode()) {
+            renderAllShortcuts(shortcutsCache);
+        }
+    });
 
     // Used by "Add to shortcuts" in bookmarks.js
     globalThis.addNewShortcut = addNewShortcut;
