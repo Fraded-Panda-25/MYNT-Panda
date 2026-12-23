@@ -229,7 +229,7 @@ const bn = {
     "todoProgressLabel": "{total}টির মধ্যে {completed}টি কাজ সম্পন্ন",
 
     // Focus Timer
-    "focusTimerTitle": "ফোকাস টাইমার",
+    "focusTimerTitle": "পোমোডোরো টাইমার",
     "focusSessionBtn": "ফোকাস ২৫মি",
     "breakSessionBtn": "বিরতি ৫মি",
     "focusStart": "শুরু",

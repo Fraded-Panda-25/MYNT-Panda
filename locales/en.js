@@ -227,7 +227,7 @@ const en = {
     "todoProgressLabel": "{completed} of {total} tasks completed",
 
     // Focus Timer
-    "focusTimerTitle": "Focus Timer",
+    "focusTimerTitle": "Pomodoro Timer",
     "focusSessionBtn": "Focus 25m",
     "breakSessionBtn": "Break 5m",
     "focusStart": "Start",
