@@ -3584,8 +3584,10 @@ body[data-bg="wallpaper"] .searchWithCont .hint:hover {
 	background-color: var(--accentLightTint-blue);
 	margin: calc(var(--overhang) * -1);
 	width: calc(100% + var(--overhang) * 2);
-	height: calc(100px + var(--overhang) * 2);
+	height: auto;
+	min-height: calc(116px + var(--overhang) * 2);
 	padding: calc(20px + var(--overhang));
+	padding-bottom: calc(46px + var(--overhang));
 	line-height: 28px;
 }
 
@@ -8278,23 +8280,52 @@ html[data-mode="work"] body {
 
 html[data-mode="work"] .centerDiv {
 	display: grid;
-	grid-template-columns: minmax(260px, 1fr) minmax(360px, 520px) minmax(300px, 380px);
+	grid-template-columns: auto minmax(360px, 540px) minmax(300px, 360px);
 	align-items: start;
 	justify-content: space-between;
-	gap: 28px;
-	width: min(1360px, 100%);
+	gap: 20px;
+	width: 100%;
 	max-width: 100%;
 	padding-bottom: 16px;
 	box-sizing: border-box;
 }
 
 html[data-mode="work"] .leftDiv {
+	transform: none !important;
 	justify-self: start;
 	align-self: start;
+	margin-inline-start: 12px;
 }
 
 html[data-mode="work"] .rightDiv {
+	transform: none;
+	width: 100%;
+	max-width: 540px;
+	min-width: 0;
 	justify-self: center;
+}
+
+html[data-mode="work"] .searchbar {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+html[data-mode="work"] .searchbar .searchIcon {
+	top: 50%;
+	transform: translateY(-50%);
+	margin-top: 0;
+}
+
+html[data-mode="work"] .searchbar-content {
+	flex: 1;
+	min-width: 0;
+}
+
+html[data-mode="work"] #searchQ {
+	min-width: 0;
 	width: 100%;
 }
 
@@ -8308,20 +8339,35 @@ html[data-mode="work"] #shortcuts-section {
 	position: relative;
 	top: auto;
 	bottom: 0;
-	inset-inline-start: 0;
-	inset-inline-end: 0;
-	width: 100%;
-	margin-top: auto;
+	inset-inline-start: auto;
+	inset-inline-end: auto;
+	width: calc(100% - 140px);
+	max-width: calc(100% - 140px);
+	margin: auto auto 0;
 	padding-top: 16px;
 	max-height: none;
 	overflow: visible;
 	display: flex;
 	justify-content: center;
+	align-items: flex-end;
 	z-index: 1;
+}
+
+html[data-mode="work"] #shortcuts-section .shortcutsContainer {
+	max-width: 100%;
+	flex-wrap: wrap;
+	justify-content: center;
+}
+
+html[data-mode="work"] .quotesContainer {
+	height: auto;
+	min-height: calc(116px + var(--overhang) * 2);
+	padding-bottom: calc(46px + var(--overhang));
 }
 
 html[data-mode="work"] .focusTimerCard {
 	display: flex;
+	margin-top: 28px;
 }
 
 html[data-mode="work"] .workTodoSlot {
@@ -8341,7 +8387,9 @@ html[data-mode="work"] #todoContainer.work-mode-panel {
 	right: auto !important;
 	display: grid !important;
 	grid-template-columns: 1fr;
+	align-content: start;
 	width: 100%;
+	min-height: 420px;
 	max-height: none !important;
 	overflow: visible !important;
 	padding: 16px 12px 14px;
