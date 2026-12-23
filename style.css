@@ -4608,6 +4608,28 @@ body[data-bg="wallpaper"] .aiToolsCont .toolsCont a {
 	align-items: center;
 }
 
+#aiToolsForm .ai-tool-reorder button.ai-pin-mode-btn svg {
+	transform: rotate(35deg);
+	transition: transform 0.2s ease;
+}
+
+#aiToolsForm .ai-tool-reorder button.ai-pin-mode-btn.pinned {
+	background-color: var(--darkColor-blue);
+	color: #ffffff;
+	border-color: var(--darkColor-blue);
+	opacity: 1;
+}
+
+#aiToolsForm .ai-tool-reorder button.ai-pin-mode-btn.pinned svg {
+	transform: rotate(0deg);
+}
+
+.black-theme #aiToolsForm .ai-tool-reorder button.ai-pin-mode-btn.pinned {
+	background-color: var(--accentLightTint-dark);
+	color: #181818;
+	border-color: var(--accentLightTint-dark);
+}
+
 #aiToolsForm .ai-tool-reorder button:hover {
 	color: var(--darkerColor-blue);
 	border-color: color-mix(in srgb, var(--darkColor-blue) 50%, transparent);

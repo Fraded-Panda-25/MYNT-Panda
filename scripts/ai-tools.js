@@ -53,6 +53,7 @@ const CUSTOM_TOOL_ID_REGEX = /^custom_[a-z0-9]+$/;
 
 // Custom tools being edited in the settings modal (committed on Save)
 let customToolsDraft = [];
+let otherModeVisibilityDraft = new Map();
 let editingToolId = null;
 let isReordering = false;
 let previewTimeoutId;
@@ -129,8 +130,22 @@ function parseSetting(item) {
     return typeof item === "string" ? [item, true] : [Object.keys(item)[0], false];
 }
 
-function getSavedAIToolsSettings() {
-    return JSON.parse(localStorage.getItem("aiToolsSettings") || "null");
+function getActiveAIMode() {
+    return (typeof getWorkspaceMode === "function" ? getWorkspaceMode() : localStorage.getItem("workspaceMode")) === "work"
+        ? "work"
+        : "chill";
+}
+
+function getOppositeAIMode(mode = getActiveAIMode()) {
+    return mode === "work" ? "chill" : "work";
+}
+
+function getAIToolsSettingsKey(mode = getActiveAIMode()) {
+    return mode === "work" ? "aiToolsSettings_work" : "aiToolsSettings";
+}
+
+function getSavedAIToolsSettings(mode = getActiveAIMode()) {
+    return JSON.parse(localStorage.getItem(getAIToolsSettingsKey(mode)) || "null");
 }
 
 // Returns the normalized URL if valid, otherwise null
@@ -204,20 +219,35 @@ function collectAIToolsSettings() {
     });
 }
 
-// Function to save AI tools settings
+// Function to save AI tools settings for the active mode
 function saveAIToolsSettings() {
-    localStorage.setItem("aiToolsSettings", JSON.stringify(collectAIToolsSettings()));
+    const activeMode = getActiveAIMode();
+    const otherMode = getOppositeAIMode(activeMode);
+    localStorage.setItem(getAIToolsSettingsKey(activeMode), JSON.stringify(collectAIToolsSettings()));
+
+    // Commit any Pin to Work / Pin to Chill changes for the opposite mode
+    if (otherModeVisibilityDraft.size > 0) {
+        const customTools = getCustomTools();
+        const otherSaved = normalizeAIToolsSettings(getSavedAIToolsSettings(otherMode), customTools);
+        const updatedOther = otherSaved.map(item => {
+            const [id, vis] = parseSetting(item);
+            const nextVis = otherModeVisibilityDraft.has(id) ? otherModeVisibilityDraft.get(id) : vis;
+            return toSetting(id, nextVis);
+        });
+        localStorage.setItem(getAIToolsSettingsKey(otherMode), JSON.stringify(updatedOther));
+    }
 }
 
-// Function to apply saved settings (visibility and order)
+// Function to apply saved settings (visibility and order) for the active mode
 function applyAIToolsSettings() {
+    const activeMode = getActiveAIMode();
     const customTools = getCustomTools();
-    const savedSettings = getSavedAIToolsSettings();
+    const savedSettings = getSavedAIToolsSettings(activeMode);
     const settingsToApply = normalizeAIToolsSettings(savedSettings, customTools);
 
     if (!Array.isArray(savedSettings)) {
-        // Initialize with default values if no settings exist
-        localStorage.setItem("aiToolsSettings", JSON.stringify(settingsToApply));
+        // Initialize with default values if no settings exist for this mode
+        localStorage.setItem(getAIToolsSettingsKey(activeMode), JSON.stringify(settingsToApply));
     }
 
     // Create a map of current tool elements for quick lookup (custom tools are rebuilt from storage)
@@ -267,8 +297,24 @@ function getToolLabel(toolId) {
         || toolId;
 }
 
+function updateAIPinButtonState(button, isPinned, targetMode) {
+    const key = targetMode === "chill"
+        ? (isPinned ? "unpinFromChill" : "pinToChill")
+        : (isPinned ? "unpinFromWork" : "pinToWork");
+    const fallback = targetMode === "chill"
+        ? (isPinned ? "Unpin from Chill" : "Pin to Chill")
+        : (isPinned ? "Unpin from Work" : "Pin to Work");
+    const label = getTranslation(key, fallback);
+    button.classList.toggle("pinned", isPinned);
+    button.setAttribute("aria-pressed", isPinned ? "true" : "false");
+    button.setAttribute("aria-label", label);
+    button.title = label;
+}
+
 function createToolOption(toolId, isVisible) {
     const isCustom = customToolsDraft.some(t => t.id === toolId);
+    const targetMode = getOppositeAIMode();
+    const isPinnedInOtherMode = Boolean(otherModeVisibilityDraft.get(toolId));
 
     const toolOption = document.createElement("div");
     toolOption.className = "ai-tool-option";
@@ -279,6 +325,9 @@ function createToolOption(toolId, isVisible) {
             <label></label>
         </div>
         <div class="ai-tool-reorder">
+            <button type="button" class="ai-pin-mode-btn ${isPinnedInOtherMode ? "pinned" : ""}" data-pin-target="${targetMode}" aria-pressed="${isPinnedInOtherMode ? "true" : "false"}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2z"/></svg>
+            </button>
             ${isCustom ? `
             <button type="button" class="tool-edit"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520" width="14" height="14"><path fill="currentColor" d="m95 334 89 89c4 4 10 4 14 0l222-223c4-4 4-10 0-14l-88-88a10 10 0 0 0-14 0L95 321c-4 4-4 10 0 13zM361 57a10 10 0 0 0 0 14l88 88c4 4 10 4 14 0l25-25a38 38 0 0 0 0-55l-47-47a40 40 0 0 0-57 0zM21 482c-2 10 7 19 17 17l109-26c4-1 7-3 9-5l2-2c2-2 3-9-1-13l-90-90c-4-4-11-3-13-1l-2 2a20 20 0 0 0-5 9z"/></svg></button>
             <button type="button" class="tool-delete"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></button>` : ""}
@@ -295,6 +344,7 @@ function createToolOption(toolId, isVisible) {
 
     const name = getToolLabel(toolId);
     label.textContent = name;
+    updateAIPinButtonState(toolOption.querySelector(".ai-pin-mode-btn"), isPinnedInOtherMode, targetMode);
     toolOption.querySelector(".tool-edit")?.setAttribute("aria-label", getTranslation("aiToolEditLabel").replace("{name}", name));
     toolOption.querySelector(".tool-delete")?.setAttribute("aria-label", getTranslation("aiToolDeleteLabel").replace("{name}", name));
     return toolOption;
@@ -320,7 +370,12 @@ async function handleAIToolsFormClick(event) {
 
     const toolId = toolOption.dataset.toolId;
 
-    if (button.classList.contains("tool-edit")) {
+    if (button.classList.contains("ai-pin-mode-btn")) {
+        const targetMode = button.dataset.pinTarget === "chill" ? "chill" : "work";
+        const nextPinned = !Boolean(otherModeVisibilityDraft.get(toolId));
+        otherModeVisibilityDraft.set(toolId, nextPinned);
+        updateAIPinButtonState(button, nextPinned, targetMode);
+    } else if (button.classList.contains("tool-edit")) {
         openAIToolEditor(toolId);
     } else if (button.classList.contains("tool-delete")) {
         customToolsDraft = customToolsDraft.filter(t => t.id !== toolId);
@@ -465,6 +520,16 @@ function submitAIToolEditor() {
         row.replaceWith(createToolOption(tool.id, row.querySelector("input").checked));
         updateReorderButtonStates();
     } else {
+        // New custom tool added in current mode: visible here, hidden in the opposite mode unless pinned
+        const activeMode = getActiveAIMode();
+        const otherMode = getOppositeAIMode(activeMode);
+        const otherSaved = normalizeAIToolsSettings(getSavedAIToolsSettings(otherMode), getCustomTools());
+        if (!otherSaved.some(item => parseSetting(item)[0] === tool.id)) {
+            otherSaved.push(toSetting(tool.id, false));
+            localStorage.setItem(getAIToolsSettingsKey(otherMode), JSON.stringify(otherSaved));
+        }
+        otherModeVisibilityDraft.set(tool.id, false);
+
         customToolsDraft.push(tool);
         aiToolsForm.appendChild(createToolOption(tool.id, true));
         updateReorderButtonStates();
@@ -483,12 +548,18 @@ function submitAIToolEditor() {
 
 // Function to show AI Tools settings modal
 function showAIToolsSettings() {
+    const activeMode = getActiveAIMode();
+    const otherMode = getOppositeAIMode(activeMode);
     customToolsDraft = getCustomTools();
+
+    const otherSettings = normalizeAIToolsSettings(getSavedAIToolsSettings(otherMode), customToolsDraft);
+    otherModeVisibilityDraft = new Map(otherSettings.map(item => parseSetting(item)));
+
     closeAIToolEditor();
     updateAddToolButtonState();
 
-    // Generate the form with the saved settings (or defaults)
-    generateAIToolsForm(normalizeAIToolsSettings(getSavedAIToolsSettings(), customToolsDraft));
+    // Generate the form with the saved settings (or defaults) for the active mode
+    generateAIToolsForm(normalizeAIToolsSettings(getSavedAIToolsSettings(activeMode), customToolsDraft));
 
     // Show modal and overlay
     aiToolsSettingsModal.style.display = "block";
@@ -755,5 +826,10 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!aiToolName.contains(event.target) && aiToolName.style.display === "flex" && !isSettingsModalOpen) {
             toggleAITools();
         }
+    });
+
+    // Re-apply AI Tools settings when switching between Work Mode and Chill Mode
+    document.addEventListener("workspaceModeChange", () => {
+        applyAIToolsSettings();
     });
 });
