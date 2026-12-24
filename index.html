@@ -1432,9 +1432,19 @@
             <div class="focusTimerCard bgLightTint" id="focusTimerCard" aria-label="Focus Timer">
                 <div class="focusTimerHeader">
                     <span class="focusTimerTitle" id="focusTimerTitle">Pomodoro Timer</span>
-                    <div class="focusTimerModes" role="group" aria-label="Timer session">
-                        <button type="button" class="focusTimerModeBtn active" id="focusSessionBtn" data-phase="focus" aria-pressed="true">Focus 25m</button>
-                        <button type="button" class="focusTimerModeBtn" id="breakSessionBtn" data-phase="break" aria-pressed="false">Break 5m</button>
+                    <div class="focusTimerHeaderActions">
+                        <button type="button" class="focusTimerPresetsBtn" id="focusPresetsToggleBtn" aria-expanded="false" aria-controls="focusPresetsPanel">Presets</button>
+                        <div class="focusTimerModes" role="group" aria-label="Timer session">
+                            <button type="button" class="focusTimerModeBtn active" id="focusSessionBtn" data-phase="focus" aria-pressed="true">Focus 25m</button>
+                            <button type="button" class="focusTimerModeBtn" id="breakSessionBtn" data-phase="break" aria-pressed="false">Break 5m</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="focusPresetsPanel" id="focusPresetsPanel" hidden>
+                    <div class="focusPresetsList" id="focusPresetsList"></div>
+                    <div class="focusPresetAddRow">
+                        <input type="number" class="focusDurationInput focusPresetInput" id="focusPresetInput" min="1" max="180" placeholder="Min" inputmode="numeric">
+                        <button type="button" class="focusTimerBtn primary focusPresetAddBtn" id="focusPresetAddBtn">Apply</button>
                     </div>
                 </div>
                 <div class="focusTimerBody">
@@ -1445,12 +1455,12 @@
                     </div>
                 </div>
                 <div class="focusTimerCustom">
-                    <label class="focusDurationField" for="focusDurationInput">
-                        <span id="focusDurationLabel">Focus (min)</span>
+                    <label class="focusDurationField" id="focusDurationField" for="focusDurationInput">
+                        <span id="focusDurationLabel">Focus in minutes</span>
                         <input type="number" class="focusDurationInput" id="focusDurationInput" min="1" max="180" value="25" inputmode="numeric">
                     </label>
-                    <label class="focusDurationField" for="breakDurationInput">
-                        <span id="breakDurationLabel">Break (min)</span>
+                    <label class="focusDurationField" id="breakDurationField" for="breakDurationInput" hidden>
+                        <span id="breakDurationLabel">Break in minutes</span>
                         <input type="number" class="focusDurationInput" id="breakDurationInput" min="1" max="60" value="5" inputmode="numeric">
                     </label>
                 </div>

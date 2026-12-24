@@ -198,16 +198,27 @@
         const timerModeBtns = document.querySelectorAll(".focusTimerModeBtn");
         const focusSessionBtn = document.getElementById("focusSessionBtn");
         const breakSessionBtn = document.getElementById("breakSessionBtn");
+        const focusDurationField = document.getElementById("focusDurationField");
+        const breakDurationField = document.getElementById("breakDurationField");
         const focusDurationInput = document.getElementById("focusDurationInput");
         const breakDurationInput = document.getElementById("breakDurationInput");
+        const presetsToggleBtn = document.getElementById("focusPresetsToggleBtn");
+        const presetsPanel = document.getElementById("focusPresetsPanel");
+        const presetsListEl = document.getElementById("focusPresetsList");
+        const presetInputEl = document.getElementById("focusPresetInput");
+        const presetAddBtn = document.getElementById("focusPresetAddBtn");
         const timerMessageEl = document.getElementById("focusTimerMessage");
 
         if (!timerDisplay || !timerToggleBtn || !timerResetBtn) return;
 
         const FOCUS_MINUTES_KEY = "pomodoroFocusMinutes";
         const BREAK_MINUTES_KEY = "pomodoroBreakMinutes";
+        const FOCUS_PRESETS_KEY = "pomodoroFocusPresets";
+        const BREAK_PRESETS_KEY = "pomodoroBreakPresets";
         const DEFAULT_FOCUS_MINUTES = 25;
         const DEFAULT_BREAK_MINUTES = 5;
+        const DEFAULT_FOCUS_PRESETS = [25, 30, 60];
+        const DEFAULT_BREAK_PRESETS = [5, 10, 15];
 
         function clampMinutes(value, min, max, fallback) {
             const parsed = parseInt(value, 10);
@@ -219,6 +230,33 @@
             focus: clampMinutes(localStorage.getItem(FOCUS_MINUTES_KEY), 1, 180, DEFAULT_FOCUS_MINUTES),
             break: clampMinutes(localStorage.getItem(BREAK_MINUTES_KEY), 1, 60, DEFAULT_BREAK_MINUTES)
         };
+
+        function loadPresets(storageKey, min, max, defaults) {
+            try {
+                const raw = localStorage.getItem(storageKey);
+                if (!raw) return [...defaults];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [...defaults];
+                const valid = [...new Set(
+                    parsed
+                        .map(n => clampMinutes(n, min, max, NaN))
+                        .filter(n => Number.isFinite(n))
+                )];
+                return valid.length > 0 ? valid : [...defaults];
+            } catch {
+                return [...defaults];
+            }
+        }
+
+        const phasePresets = {
+            focus: loadPresets(FOCUS_PRESETS_KEY, 1, 180, DEFAULT_FOCUS_PRESETS),
+            break: loadPresets(BREAK_PRESETS_KEY, 1, 60, DEFAULT_BREAK_PRESETS)
+        };
+
+        function savePresets(phase) {
+            const key = phase === "focus" ? FOCUS_PRESETS_KEY : BREAK_PRESETS_KEY;
+            localStorage.setItem(key, JSON.stringify(phasePresets[phase]));
+        }
 
         if (focusDurationInput) focusDurationInput.value = String(durationsMinutes.focus);
         if (breakDurationInput) breakDurationInput.value = String(durationsMinutes.break);
@@ -301,6 +339,19 @@
             timerToggleBtn.setAttribute("aria-pressed", isRunning ? "true" : "false");
 
             updateModeLabels();
+            syncDurationFieldVisibility();
+            renderPresets();
+
+            if (presetsToggleBtn) {
+                presetsToggleBtn.textContent = typeof getTranslation === "function"
+                    ? getTranslation("focusPresetsBtn", "Presets")
+                    : "Presets";
+            }
+            if (presetAddBtn) {
+                presetAddBtn.textContent = typeof getTranslation === "function"
+                    ? getTranslation("focusPresetApply", "Apply")
+                    : "Apply";
+            }
 
             timerModeBtns.forEach(btn => {
                 const isActive = btn.dataset.phase === timerPhase;
@@ -308,6 +359,110 @@
                 btn.setAttribute("aria-pressed", isActive ? "true" : "false");
             });
         }
+
+        function syncDurationFieldVisibility() {
+            if (focusDurationField) focusDurationField.hidden = timerPhase !== "focus";
+            if (breakDurationField) breakDurationField.hidden = timerPhase !== "break";
+        }
+
+        function applyPresetDuration(phase, minutes) {
+            const isFocus = phase === "focus";
+            const clamped = clampMinutes(minutes, 1, isFocus ? 180 : 60, isFocus ? DEFAULT_FOCUS_MINUTES : DEFAULT_BREAK_MINUTES);
+            durationsMinutes[phase] = clamped;
+            localStorage.setItem(isFocus ? FOCUS_MINUTES_KEY : BREAK_MINUTES_KEY, String(clamped));
+
+            if (isFocus && focusDurationInput) focusDurationInput.value = String(clamped);
+            if (!isFocus && breakDurationInput) breakDurationInput.value = String(clamped);
+
+            if (isFocus) {
+                pausedFocusRemainingSeconds = null;
+            }
+            if (timerPhase === phase) {
+                stopTimer();
+                clearTimerMessage();
+                remainingSeconds = getPhaseDurationSeconds(phase);
+            }
+            updateTimerUI();
+        }
+
+        function renderPresets() {
+            if (!presetsListEl) return;
+            const phase = timerPhase;
+            const list = phasePresets[phase];
+            const lang = getLang();
+            const activeMinutes = durationsMinutes[phase];
+            if (presetInputEl) {
+                presetInputEl.max = phase === "focus" ? "180" : "60";
+            }
+
+            presetsListEl.innerHTML = "";
+            list.forEach((minutes) => {
+                const chip = document.createElement("button");
+                chip.type = "button";
+                chip.className = "focusPresetChip" + (minutes === activeMinutes ? " active" : "");
+                chip.setAttribute("aria-pressed", minutes === activeMinutes ? "true" : "false");
+
+                const labelSpan = document.createElement("span");
+                const minText = typeof localizeNumbers === "function" ? localizeNumbers(String(minutes), lang) : String(minutes);
+                labelSpan.textContent = `${minText}m`;
+                chip.appendChild(labelSpan);
+
+                chip.addEventListener("click", () => {
+                    applyPresetDuration(phase, minutes);
+                });
+
+                if (list.length > 1) {
+                    const removeBtn = document.createElement("button");
+                    removeBtn.type = "button";
+                    removeBtn.className = "focusPresetRemoveBtn";
+                    removeBtn.textContent = "×";
+                    removeBtn.setAttribute("aria-label", `Remove ${minutes}m preset`);
+                    removeBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        phasePresets[phase] = phasePresets[phase].filter(m => m !== minutes);
+                        savePresets(phase);
+                        renderPresets();
+                    });
+                    chip.appendChild(removeBtn);
+                }
+
+                presetsListEl.appendChild(chip);
+            });
+        }
+
+        presetsToggleBtn?.addEventListener("click", () => {
+            if (!presetsPanel) return;
+            const isHidden = presetsPanel.hidden;
+            presetsPanel.hidden = !isHidden;
+            presetsToggleBtn.setAttribute("aria-expanded", isHidden ? "true" : "false");
+            if (isHidden) {
+                renderPresets();
+            }
+        });
+
+        function addAndApplyCustomPreset() {
+            if (!presetInputEl) return;
+            const phase = timerPhase;
+            const max = phase === "focus" ? 180 : 60;
+            const raw = parseInt(presetInputEl.value, 10);
+            if (!Number.isFinite(raw)) return;
+            const clamped = clampMinutes(raw, 1, max, phase === "focus" ? DEFAULT_FOCUS_MINUTES : DEFAULT_BREAK_MINUTES);
+            if (!phasePresets[phase].includes(clamped)) {
+                phasePresets[phase].push(clamped);
+                phasePresets[phase].sort((a, b) => a - b);
+                savePresets(phase);
+            }
+            presetInputEl.value = "";
+            applyPresetDuration(phase, clamped);
+        }
+
+        presetAddBtn?.addEventListener("click", addAndApplyCustomPreset);
+        presetInputEl?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                addAndApplyCustomPreset();
+            }
+        });
 
         function stopTimer() {
             if (intervalId !== null) {

@@ -8322,6 +8322,127 @@ body[data-bg="wallpaper"] .focusTimerCard {
 	color: #f0f0f0;
 }
 
+.focusTimerHeaderActions {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.focusTimerPresetsBtn {
+	border: none;
+	border-radius: 999px;
+	padding: 5px 11px;
+	font-family: inherit;
+	font-size: 0.74rem;
+	font-weight: 600;
+	cursor: pointer;
+	background: color-mix(in srgb, var(--bg-color-blue) 75%, transparent);
+	color: var(--textColorDark-blue);
+	transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.focusTimerPresetsBtn[aria-expanded="true"] {
+	background: var(--darkColor-blue);
+	color: #ffffff;
+}
+
+.black-theme .focusTimerPresetsBtn {
+	background: rgba(255, 255, 255, 0.1);
+	color: #d4d4d4;
+}
+
+.black-theme .focusTimerPresetsBtn[aria-expanded="true"] {
+	background: #e2e2e2;
+	color: #181818;
+}
+
+.focusPresetsPanel {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 12px;
+	border-radius: 14px;
+	background: color-mix(in srgb, var(--bg-color-blue) 65%, transparent);
+}
+
+.focusPresetsPanel[hidden] {
+	display: none;
+}
+
+.black-theme .focusPresetsPanel {
+	background: rgba(255, 255, 255, 0.06);
+}
+
+.focusPresetsList {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.focusPresetChip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	border-radius: 999px;
+	padding: 4px 10px;
+	font-family: inherit;
+	font-size: 0.74rem;
+	font-weight: 600;
+	border: 1px solid color-mix(in srgb, var(--darkColor-blue) 22%, transparent);
+	background: color-mix(in srgb, var(--bg-color-blue) 85%, transparent);
+	color: var(--textColorDark-blue);
+	cursor: pointer;
+}
+
+.focusPresetChip.active {
+	background: var(--darkColor-blue);
+	border-color: var(--darkColor-blue);
+	color: #ffffff;
+}
+
+.focusPresetRemoveBtn {
+	border: none;
+	background: transparent;
+	color: inherit;
+	font-size: 0.8rem;
+	line-height: 1;
+	padding: 0 2px;
+	cursor: pointer;
+	opacity: 0.75;
+}
+
+.focusPresetRemoveBtn:hover {
+	opacity: 1;
+}
+
+.black-theme .focusPresetChip {
+	background: #303030;
+	border-color: #4a4a4a;
+	color: #e8e8e8;
+}
+
+.black-theme .focusPresetChip.active {
+	background: #e2e2e2;
+	border-color: #e2e2e2;
+	color: #181818;
+}
+
+.focusPresetAddRow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.focusPresetInput {
+	width: 68px;
+}
+
+.focusPresetAddBtn {
+	padding: 5px 12px;
+	font-size: 0.74rem;
+}
+
 .focusTimerProgressTrack {
 	width: 100%;
 	height: 4px;

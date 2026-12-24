@@ -166,6 +166,8 @@ function applyLanguage(lang) {
         "workModeBtn",
         "chillModeBtn",
         "focusTimerTitle",
+        "focusPresetsToggleBtn",
+        "focusPresetAddBtn",
         "focusSessionBtn",
         "breakSessionBtn",
         "focusDurationLabel",
