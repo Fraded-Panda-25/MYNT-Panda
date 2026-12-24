@@ -1438,12 +1438,23 @@
                     </div>
                 </div>
                 <div class="focusTimerBody">
+                    <button type="button" class="focusTimerBtn" id="focusTimerReset">Reset</button>
                     <div class="focusTimerDisplay" id="focusTimerDisplay" aria-live="polite">25:00</div>
                     <div class="focusTimerControls">
                         <button type="button" class="focusTimerBtn primary" id="focusTimerToggle" aria-pressed="false">Start</button>
-                        <button type="button" class="focusTimerBtn" id="focusTimerReset">Reset</button>
                     </div>
                 </div>
+                <div class="focusTimerCustom">
+                    <label class="focusDurationField" for="focusDurationInput">
+                        <span id="focusDurationLabel">Focus (min)</span>
+                        <input type="number" class="focusDurationInput" id="focusDurationInput" min="1" max="180" value="25" inputmode="numeric">
+                    </label>
+                    <label class="focusDurationField" for="breakDurationInput">
+                        <span id="breakDurationLabel">Break (min)</span>
+                        <input type="number" class="focusDurationInput" id="breakDurationInput" min="1" max="60" value="5" inputmode="numeric">
+                    </label>
+                </div>
+                <div class="focusTimerMessage" id="focusTimerMessage" role="status" aria-live="polite" hidden></div>
                 <div class="focusTimerProgressTrack" aria-hidden="true">
                     <div class="focusTimerProgressBar" id="focusTimerProgressBar"></div>
                 </div>

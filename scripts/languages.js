@@ -168,6 +168,8 @@ function applyLanguage(lang) {
         "focusTimerTitle",
         "focusSessionBtn",
         "breakSessionBtn",
+        "focusDurationLabel",
+        "breakDurationLabel",
         "focusTimerReset",
         "todoListText",
         "todoListInfo",

@@ -196,16 +196,40 @@
         const timerResetBtn = document.getElementById("focusTimerReset");
         const timerProgressBar = document.getElementById("focusTimerProgressBar");
         const timerModeBtns = document.querySelectorAll(".focusTimerModeBtn");
+        const focusSessionBtn = document.getElementById("focusSessionBtn");
+        const breakSessionBtn = document.getElementById("breakSessionBtn");
+        const focusDurationInput = document.getElementById("focusDurationInput");
+        const breakDurationInput = document.getElementById("breakDurationInput");
+        const timerMessageEl = document.getElementById("focusTimerMessage");
 
         if (!timerDisplay || !timerToggleBtn || !timerResetBtn) return;
 
-        const DURATIONS = {
-            focus: 25 * 60,
-            break: 5 * 60
+        const FOCUS_MINUTES_KEY = "pomodoroFocusMinutes";
+        const BREAK_MINUTES_KEY = "pomodoroBreakMinutes";
+        const DEFAULT_FOCUS_MINUTES = 25;
+        const DEFAULT_BREAK_MINUTES = 5;
+
+        function clampMinutes(value, min, max, fallback) {
+            const parsed = parseInt(value, 10);
+            if (!Number.isFinite(parsed)) return fallback;
+            return Math.min(max, Math.max(min, parsed));
+        }
+
+        const durationsMinutes = {
+            focus: clampMinutes(localStorage.getItem(FOCUS_MINUTES_KEY), 1, 180, DEFAULT_FOCUS_MINUTES),
+            break: clampMinutes(localStorage.getItem(BREAK_MINUTES_KEY), 1, 60, DEFAULT_BREAK_MINUTES)
         };
 
+        if (focusDurationInput) focusDurationInput.value = String(durationsMinutes.focus);
+        if (breakDurationInput) breakDurationInput.value = String(durationsMinutes.break);
+
+        function getPhaseDurationSeconds(phase) {
+            return durationsMinutes[phase] * 60;
+        }
+
         let timerPhase = "focus";
-        let remainingSeconds = DURATIONS.focus;
+        let remainingSeconds = getPhaseDurationSeconds("focus");
+        let pausedFocusRemainingSeconds = null;
         let intervalId = null;
 
         function getLang() {
@@ -219,10 +243,53 @@
             return typeof localizeNumbers === "function" ? localizeNumbers(formatted, getLang()) : formatted;
         }
 
+        function showTimerMessage(text) {
+            if (timerMessageEl) {
+                timerMessageEl.textContent = text;
+                timerMessageEl.hidden = false;
+            }
+            if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+                try {
+                    const title = typeof getTranslation === "function" ? getTranslation("focusTimerTitle", "Pomodoro Timer") : "Pomodoro Timer";
+                    new Notification(title, { body: text });
+                } catch {
+                    // Ignore notification errors in restricted contexts
+                }
+            }
+        }
+
+        function clearTimerMessage() {
+            if (timerMessageEl) {
+                timerMessageEl.textContent = "";
+                timerMessageEl.hidden = true;
+            }
+        }
+
+        function requestNotificationPermissionIfNeeded() {
+            if (typeof Notification !== "undefined" && Notification.permission === "default") {
+                try {
+                    Notification.requestPermission().catch(() => {});
+                } catch {
+                    // Ignore if browser rejects synchronous request
+                }
+            }
+        }
+
+        function updateModeLabels() {
+            const lang = getLang();
+            const focusWord = typeof getTranslation === "function" ? getTranslation("focusLabel", "Focus") : "Focus";
+            const breakWord = typeof getTranslation === "function" ? getTranslation("breakLabel", "Break") : "Break";
+            const focusMinText = typeof localizeNumbers === "function" ? localizeNumbers(String(durationsMinutes.focus), lang) : String(durationsMinutes.focus);
+            const breakMinText = typeof localizeNumbers === "function" ? localizeNumbers(String(durationsMinutes.break), lang) : String(durationsMinutes.break);
+
+            if (focusSessionBtn) focusSessionBtn.textContent = `${focusWord} ${focusMinText}m`;
+            if (breakSessionBtn) breakSessionBtn.textContent = `${breakWord} ${breakMinText}m`;
+        }
+
         function updateTimerUI() {
             timerDisplay.textContent = formatTime(remainingSeconds);
-            const total = DURATIONS[timerPhase];
-            const elapsedPct = ((total - remainingSeconds) / total) * 100;
+            const total = getPhaseDurationSeconds(timerPhase);
+            const elapsedPct = total > 0 ? ((total - remainingSeconds) / total) * 100 : 0;
             if (timerProgressBar) {
                 timerProgressBar.style.width = `${Math.min(100, Math.max(0, elapsedPct))}%`;
             }
@@ -232,6 +299,8 @@
             const pauseLabel = typeof getTranslation === "function" ? getTranslation("focusPause", "Pause") : "Pause";
             timerToggleBtn.textContent = isRunning ? pauseLabel : startLabel;
             timerToggleBtn.setAttribute("aria-pressed", isRunning ? "true" : "false");
+
+            updateModeLabels();
 
             timerModeBtns.forEach(btn => {
                 const isActive = btn.dataset.phase === timerPhase;
@@ -248,20 +317,45 @@
             updateTimerUI();
         }
 
+        function handlePhaseComplete() {
+            if (timerPhase === "focus") {
+                pausedFocusRemainingSeconds = null;
+                const msg = typeof getTranslation === "function"
+                    ? getTranslation("focusSessionCompleted", "Your session has completed.")
+                    : "Your session has completed.";
+                showTimerMessage(msg);
+                timerPhase = "break";
+                remainingSeconds = getPhaseDurationSeconds("break");
+                updateTimerUI();
+            } else {
+                const msg = typeof getTranslation === "function"
+                    ? getTranslation("breakSessionCompleted", "Your break session has completed.")
+                    : "Your break session has completed.";
+                showTimerMessage(msg);
+                timerPhase = "focus";
+                if (pausedFocusRemainingSeconds !== null) {
+                    remainingSeconds = pausedFocusRemainingSeconds;
+                    pausedFocusRemainingSeconds = null;
+                    updateTimerUI();
+                    startTimer();
+                } else {
+                    remainingSeconds = getPhaseDurationSeconds("focus");
+                    updateTimerUI();
+                }
+            }
+        }
+
         function startTimer() {
             if (intervalId !== null) return;
             if (remainingSeconds <= 0) {
-                remainingSeconds = DURATIONS[timerPhase];
+                remainingSeconds = getPhaseDurationSeconds(timerPhase);
             }
             intervalId = setInterval(() => {
                 remainingSeconds -= 1;
                 if (remainingSeconds <= 0) {
                     remainingSeconds = 0;
                     stopTimer();
-                    // Automatically switch to the next phase when completed
-                    timerPhase = timerPhase === "focus" ? "break" : "focus";
-                    remainingSeconds = DURATIONS[timerPhase];
-                    updateTimerUI();
+                    handlePhaseComplete();
                     return;
                 }
                 updateTimerUI();
@@ -273,25 +367,67 @@
             if (intervalId !== null) {
                 stopTimer();
             } else {
+                clearTimerMessage();
+                requestNotificationPermissionIfNeeded();
                 startTimer();
             }
         });
 
         timerResetBtn.addEventListener("click", () => {
             stopTimer();
-            remainingSeconds = DURATIONS[timerPhase];
+            clearTimerMessage();
+            pausedFocusRemainingSeconds = null;
+            remainingSeconds = getPhaseDurationSeconds(timerPhase);
             updateTimerUI();
         });
 
         timerModeBtns.forEach(btn => {
             btn.addEventListener("click", () => {
                 const phase = btn.dataset.phase;
-                if (phase !== "focus" && phase !== "break") return;
+                if ((phase !== "focus" && phase !== "break") || phase === timerPhase) return;
                 stopTimer();
-                timerPhase = phase;
-                remainingSeconds = DURATIONS[phase];
+                clearTimerMessage();
+
+                if (timerPhase === "focus" && phase === "break") {
+                    const fullFocus = getPhaseDurationSeconds("focus");
+                    pausedFocusRemainingSeconds = (remainingSeconds > 0 && remainingSeconds < fullFocus)
+                        ? remainingSeconds
+                        : null;
+                    timerPhase = "break";
+                    remainingSeconds = getPhaseDurationSeconds("break");
+                } else {
+                    timerPhase = "focus";
+                    remainingSeconds = pausedFocusRemainingSeconds !== null
+                        ? pausedFocusRemainingSeconds
+                        : getPhaseDurationSeconds("focus");
+                    pausedFocusRemainingSeconds = null;
+                }
                 updateTimerUI();
             });
+        });
+
+        function handleDurationChange(phase, inputEl, min, max, storageKey, fallback) {
+            if (!inputEl) return;
+            const minutes = clampMinutes(inputEl.value, min, max, fallback);
+            inputEl.value = String(minutes);
+            durationsMinutes[phase] = minutes;
+            localStorage.setItem(storageKey, String(minutes));
+
+            if (phase === "focus") {
+                pausedFocusRemainingSeconds = null;
+            }
+            if (timerPhase === phase && intervalId === null) {
+                remainingSeconds = getPhaseDurationSeconds(phase);
+            }
+            updateTimerUI();
+        }
+
+        focusDurationInput?.addEventListener("change", () => {
+            handleDurationChange("focus", focusDurationInput, 1, 180, FOCUS_MINUTES_KEY, DEFAULT_FOCUS_MINUTES);
+        });
+
+        breakDurationInput?.addEventListener("change", () => {
+            handleDurationChange("break", breakDurationInput, 1, 60, BREAK_MINUTES_KEY, DEFAULT_BREAK_MINUTES);
         });
 
         // Re-render localized digits/labels after languages.js finishes window.onload

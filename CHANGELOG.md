@@ -18,6 +18,7 @@ and this project partially follows [Semantic Versioning](https://semver.org/spec
 ### Added
 
 - Seeded default independent application shortcuts for Chill Mode (YouTube, Telegram, WhatsApp, Instagram, X (Twitter), Discord) and Work Mode (Gmail, X (Twitter), Discord) on first install and safely migrated missing defaults for existing installations
+- Enhanced the Work Mode **Pomodoro Timer** with customizable Focus and Break durations, a Reset button placed before the timer display, session/break completion messages and notifications, and automatic resumption of paused Focus time after a Break
 
 - Added **Work Mode** and **Chill Mode** segmented control at top-center with persistent `localStorage` state (defaults to Chill Mode)
 - Added **Pin to Work** toggle in Edit Shortcuts so Work Mode displays only work-pinned websites (with a helpful empty state) while preserving Chill Mode shortcuts and Most Visited behavior

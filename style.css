@@ -8263,6 +8263,65 @@ body[data-bg="wallpaper"] .focusTimerCard {
 	color: #181818;
 }
 
+.focusTimerCustom {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.focusDurationField {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.74rem;
+	font-weight: 500;
+	color: var(--textColorDark-blue);
+}
+
+.black-theme .focusDurationField {
+	color: #d4d4d4;
+}
+
+.focusDurationInput {
+	width: 54px;
+	padding: 4px 8px;
+	border: 1px solid color-mix(in srgb, var(--darkColor-blue) 24%, transparent);
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--bg-color-blue) 80%, transparent);
+	color: var(--textColorDark-blue);
+	font-family: inherit;
+	font-size: 0.76rem;
+	font-weight: 600;
+	text-align: center;
+	outline: none;
+}
+
+.focusDurationInput:focus {
+	border-color: var(--darkColor-blue);
+}
+
+.black-theme .focusDurationInput {
+	background: #303030;
+	border-color: #4a4a4a;
+	color: #f0f0f0;
+}
+
+.focusTimerMessage {
+	padding: 7px 12px;
+	border-radius: 12px;
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: var(--textColorDark-blue);
+	background: color-mix(in srgb, var(--bg-color-blue) 85%, transparent);
+}
+
+.black-theme .focusTimerMessage {
+	background: #323232;
+	color: #f0f0f0;
+}
+
 .focusTimerProgressTrack {
 	width: 100%;
 	height: 4px;
