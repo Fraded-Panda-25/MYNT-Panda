@@ -60,3 +60,29 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
         console.debug(`Could not execute command "${command}" (${shortcut}):`, error);
     }
 });
+
+// Pomodoro Timer background completion notification (when no New Tab page is open)
+const POMODORO_ALARM_PREFIX = "pomodoroTimerComplete:";
+
+chrome.alarms?.onAlarm?.addListener(async (alarm) => {
+    if (!alarm?.name?.startsWith(POMODORO_ALARM_PREFIX)) return;
+    const phase = alarm.name.slice(POMODORO_ALARM_PREFIX.length);
+    const message = phase === "break"
+        ? "Your break session has completed."
+        : "Your session has completed.";
+
+    try {
+        const newTabUrl = chrome.runtime.getURL("index.html");
+        const openTabs = await chrome.tabs.query({ url: newTabUrl });
+        if (openTabs.length > 0) return;
+
+        chrome.notifications?.create("pomodoro-complete", {
+            type: "basic",
+            iconUrl: chrome.runtime.getURL("favicon/icon128.png"),
+            title: "Pomodoro Timer",
+            message
+        });
+    } catch (error) {
+        console.debug("Could not display Pomodoro background notification:", error);
+    }
+});

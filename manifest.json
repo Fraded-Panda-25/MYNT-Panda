@@ -3,7 +3,7 @@
 	"name": "MYNT-Panda",
 	"version": "3.3.1209",
 	"description": "A Simple New Tab (browser's home page) inspired by Google's 'Material You' design.",
-	"permissions": ["search"],
+	"permissions": ["search", "alarms", "notifications"],
 	"optional_permissions": ["bookmarks", "favicon", "readingList", "topSites"],
 	"optional_host_permissions": [
 		"https://www.google.com/complete/search?client=*",

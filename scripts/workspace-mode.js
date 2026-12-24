@@ -215,6 +215,8 @@
         const BREAK_MINUTES_KEY = "pomodoroBreakMinutes";
         const FOCUS_PRESETS_KEY = "pomodoroFocusPresets";
         const BREAK_PRESETS_KEY = "pomodoroBreakPresets";
+        const TIMER_STATE_KEY = "pomodoroTimerState";
+        const POMODORO_ALARM_PREFIX = "pomodoroTimerComplete:";
         const DEFAULT_FOCUS_MINUTES = 25;
         const DEFAULT_BREAK_MINUTES = 5;
         const DEFAULT_FOCUS_PRESETS = [25, 30, 60];
@@ -268,7 +270,59 @@
         let timerPhase = "focus";
         let remainingSeconds = getPhaseDurationSeconds("focus");
         let pausedFocusRemainingSeconds = null;
+        let activeEndTime = null;
+        let lastMessage = "";
+        let completedEndTime = null;
         let intervalId = null;
+
+        function scheduleBackgroundAlarm(phase, endTime) {
+            try {
+                const alarmsApi = typeof chrome !== "undefined" ? chrome.alarms : null;
+                if (!alarmsApi?.create) return;
+                alarmsApi.clear?.(`${POMODORO_ALARM_PREFIX}focus`);
+                alarmsApi.clear?.(`${POMODORO_ALARM_PREFIX}break`);
+                alarmsApi.create(`${POMODORO_ALARM_PREFIX}${phase}`, { when: endTime });
+            } catch {
+                // Ignore if alarms API is unavailable
+            }
+        }
+
+        function clearBackgroundAlarm() {
+            try {
+                const alarmsApi = typeof chrome !== "undefined" ? chrome.alarms : null;
+                if (!alarmsApi?.clear) return;
+                alarmsApi.clear(`${POMODORO_ALARM_PREFIX}focus`);
+                alarmsApi.clear(`${POMODORO_ALARM_PREFIX}break`);
+            } catch {
+                // Ignore if alarms API is unavailable
+            }
+        }
+
+        function loadTimerState() {
+            try {
+                const raw = localStorage.getItem(TIMER_STATE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== "object") return null;
+                return parsed;
+            } catch {
+                return null;
+            }
+        }
+
+        function saveTimerState({ isRunning, endTime }) {
+            const state = {
+                phase: timerPhase,
+                isRunning: Boolean(isRunning),
+                endTime: isRunning && typeof endTime === "number" ? endTime : null,
+                remainingSeconds,
+                pausedFocusRemainingSeconds,
+                lastMessage,
+                completedEndTime,
+                updatedAt: Date.now()
+            };
+            localStorage.setItem(TIMER_STATE_KEY, JSON.stringify(state));
+        }
 
         function getLang() {
             return typeof currentLanguage !== "undefined" ? currentLanguage : (localStorage.getItem("selectedLanguage") || "en");
@@ -281,11 +335,20 @@
             return typeof localizeNumbers === "function" ? localizeNumbers(formatted, getLang()) : formatted;
         }
 
-        function showTimerMessage(text) {
-            if (timerMessageEl) {
+        function renderTimerMessage(text) {
+            if (!timerMessageEl) return;
+            if (text) {
                 timerMessageEl.textContent = text;
                 timerMessageEl.hidden = false;
+            } else {
+                timerMessageEl.textContent = "";
+                timerMessageEl.hidden = true;
             }
+        }
+
+        function showTimerMessage(text) {
+            lastMessage = text;
+            renderTimerMessage(text);
             if (typeof Notification !== "undefined" && Notification.permission === "granted") {
                 try {
                     const title = typeof getTranslation === "function" ? getTranslation("focusTimerTitle", "Pomodoro Timer") : "Pomodoro Timer";
@@ -297,10 +360,8 @@
         }
 
         function clearTimerMessage() {
-            if (timerMessageEl) {
-                timerMessageEl.textContent = "";
-                timerMessageEl.hidden = true;
-            }
+            lastMessage = "";
+            renderTimerMessage("");
         }
 
         function requestNotificationPermissionIfNeeded() {
@@ -378,9 +439,14 @@
                 pausedFocusRemainingSeconds = null;
             }
             if (timerPhase === phase) {
-                stopTimer();
+                stopLocalInterval();
+                clearBackgroundAlarm();
+                activeEndTime = null;
                 clearTimerMessage();
                 remainingSeconds = getPhaseDurationSeconds(phase);
+                saveTimerState({ isRunning: false, endTime: null });
+            } else {
+                saveTimerState({ isRunning: intervalId !== null, endTime: activeEndTime });
             }
             updateTimerUI();
         }
@@ -464,15 +530,54 @@
             }
         });
 
-        function stopTimer() {
+        function stopLocalInterval() {
             if (intervalId !== null) {
                 clearInterval(intervalId);
                 intervalId = null;
             }
+        }
+
+        function startLocalInterval() {
+            stopLocalInterval();
+            intervalId = setInterval(() => {
+                if (typeof activeEndTime !== "number") return;
+                const nextRemaining = Math.max(0, Math.ceil((activeEndTime - Date.now()) / 1000));
+                if (nextRemaining <= 0) {
+                    const finishedEndTime = activeEndTime;
+                    stopLocalInterval();
+                    activeEndTime = null;
+                    remainingSeconds = 0;
+                    handlePhaseComplete(finishedEndTime);
+                    return;
+                }
+                if (nextRemaining !== remainingSeconds) {
+                    remainingSeconds = nextRemaining;
+                    updateTimerUI();
+                }
+            }, 250);
+        }
+
+        function stopTimer() {
+            if (typeof activeEndTime === "number") {
+                remainingSeconds = Math.max(0, Math.ceil((activeEndTime - Date.now()) / 1000));
+            }
+            stopLocalInterval();
+            clearBackgroundAlarm();
+            activeEndTime = null;
+            saveTimerState({ isRunning: false, endTime: null });
             updateTimerUI();
         }
 
-        function handlePhaseComplete() {
+        function handlePhaseComplete(expectedEndTime) {
+            const stored = loadTimerState();
+            if (expectedEndTime && stored && stored.completedEndTime === expectedEndTime) {
+                syncFromStoredState();
+                return;
+            }
+
+            completedEndTime = expectedEndTime || Date.now();
+            clearBackgroundAlarm();
+
             if (timerPhase === "focus") {
                 pausedFocusRemainingSeconds = null;
                 const msg = typeof getTranslation === "function"
@@ -481,6 +586,8 @@
                 showTimerMessage(msg);
                 timerPhase = "break";
                 remainingSeconds = getPhaseDurationSeconds("break");
+                activeEndTime = null;
+                saveTimerState({ isRunning: false, endTime: null });
                 updateTimerUI();
             } else {
                 const msg = typeof getTranslation === "function"
@@ -491,10 +598,11 @@
                 if (pausedFocusRemainingSeconds !== null) {
                     remainingSeconds = pausedFocusRemainingSeconds;
                     pausedFocusRemainingSeconds = null;
-                    updateTimerUI();
                     startTimer();
                 } else {
                     remainingSeconds = getPhaseDurationSeconds("focus");
+                    activeEndTime = null;
+                    saveTimerState({ isRunning: false, endTime: null });
                     updateTimerUI();
                 }
             }
@@ -505,16 +613,55 @@
             if (remainingSeconds <= 0) {
                 remainingSeconds = getPhaseDurationSeconds(timerPhase);
             }
-            intervalId = setInterval(() => {
-                remainingSeconds -= 1;
-                if (remainingSeconds <= 0) {
+            activeEndTime = Date.now() + remainingSeconds * 1000;
+            scheduleBackgroundAlarm(timerPhase, activeEndTime);
+            saveTimerState({ isRunning: true, endTime: activeEndTime });
+            startLocalInterval();
+            updateTimerUI();
+        }
+
+        function syncFromStoredState() {
+            const state = loadTimerState();
+            if (!state) {
+                stopLocalInterval();
+                timerPhase = "focus";
+                remainingSeconds = getPhaseDurationSeconds("focus");
+                pausedFocusRemainingSeconds = null;
+                activeEndTime = null;
+                lastMessage = "";
+                completedEndTime = null;
+                renderTimerMessage("");
+                updateTimerUI();
+                return;
+            }
+
+            timerPhase = state.phase === "break" ? "break" : "focus";
+            pausedFocusRemainingSeconds = typeof state.pausedFocusRemainingSeconds === "number"
+                ? state.pausedFocusRemainingSeconds
+                : null;
+            completedEndTime = typeof state.completedEndTime === "number" ? state.completedEndTime : null;
+            lastMessage = typeof state.lastMessage === "string" ? state.lastMessage : "";
+            renderTimerMessage(lastMessage);
+
+            if (state.isRunning && typeof state.endTime === "number") {
+                const remaining = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
+                if (remaining <= 0) {
+                    stopLocalInterval();
+                    activeEndTime = null;
                     remainingSeconds = 0;
-                    stopTimer();
-                    handlePhaseComplete();
+                    handlePhaseComplete(state.endTime);
                     return;
                 }
-                updateTimerUI();
-            }, 1000);
+                activeEndTime = state.endTime;
+                remainingSeconds = remaining;
+                startLocalInterval();
+            } else {
+                stopLocalInterval();
+                activeEndTime = null;
+                remainingSeconds = typeof state.remainingSeconds === "number"
+                    ? Math.max(0, state.remainingSeconds)
+                    : getPhaseDurationSeconds(timerPhase);
+            }
             updateTimerUI();
         }
 
@@ -529,10 +676,13 @@
         });
 
         timerResetBtn.addEventListener("click", () => {
-            stopTimer();
+            stopLocalInterval();
+            clearBackgroundAlarm();
+            activeEndTime = null;
             clearTimerMessage();
             pausedFocusRemainingSeconds = null;
             remainingSeconds = getPhaseDurationSeconds(timerPhase);
+            saveTimerState({ isRunning: false, endTime: null });
             updateTimerUI();
         });
 
@@ -540,7 +690,12 @@
             btn.addEventListener("click", () => {
                 const phase = btn.dataset.phase;
                 if ((phase !== "focus" && phase !== "break") || phase === timerPhase) return;
-                stopTimer();
+                if (typeof activeEndTime === "number") {
+                    remainingSeconds = Math.max(0, Math.ceil((activeEndTime - Date.now()) / 1000));
+                }
+                stopLocalInterval();
+                clearBackgroundAlarm();
+                activeEndTime = null;
                 clearTimerMessage();
 
                 if (timerPhase === "focus" && phase === "break") {
@@ -557,6 +712,7 @@
                         : getPhaseDurationSeconds("focus");
                     pausedFocusRemainingSeconds = null;
                 }
+                saveTimerState({ isRunning: false, endTime: null });
                 updateTimerUI();
             });
         });
@@ -574,6 +730,7 @@
             if (timerPhase === phase && intervalId === null) {
                 remainingSeconds = getPhaseDurationSeconds(phase);
             }
+            saveTimerState({ isRunning: intervalId !== null, endTime: activeEndTime });
             updateTimerUI();
         }
 
@@ -585,11 +742,29 @@
             handleDurationChange("break", breakDurationInput, 1, 60, BREAK_MINUTES_KEY, DEFAULT_BREAK_MINUTES);
         });
 
+        window.addEventListener("storage", (event) => {
+            if (event.key === TIMER_STATE_KEY || event.key === null) {
+                syncFromStoredState();
+                return;
+            }
+            if (event.key === FOCUS_MINUTES_KEY || event.key === BREAK_MINUTES_KEY) {
+                durationsMinutes.focus = clampMinutes(localStorage.getItem(FOCUS_MINUTES_KEY), 1, 180, DEFAULT_FOCUS_MINUTES);
+                durationsMinutes.break = clampMinutes(localStorage.getItem(BREAK_MINUTES_KEY), 1, 60, DEFAULT_BREAK_MINUTES);
+                if (focusDurationInput) focusDurationInput.value = String(durationsMinutes.focus);
+                if (breakDurationInput) breakDurationInput.value = String(durationsMinutes.break);
+                updateTimerUI();
+            } else if (event.key === FOCUS_PRESETS_KEY || event.key === BREAK_PRESETS_KEY) {
+                phasePresets.focus = loadPresets(FOCUS_PRESETS_KEY, 1, 180, DEFAULT_FOCUS_PRESETS);
+                phasePresets.break = loadPresets(BREAK_PRESETS_KEY, 1, 60, DEFAULT_BREAK_PRESETS);
+                updateTimerUI();
+            }
+        });
+
         // Re-render localized digits/labels after languages.js finishes window.onload
         window.addEventListener("load", () => {
             updateTimerUI();
         });
 
-        updateTimerUI();
+        syncFromStoredState();
     });
 })();
