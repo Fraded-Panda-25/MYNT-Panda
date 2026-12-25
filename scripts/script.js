@@ -461,7 +461,14 @@ document.addEventListener("DOMContentLoaded", function () {
         "toggle-todo": {
             action: "toggle-todo",
             el: todoListCont,
-            isEnabled: () => todoListCheckbox?.checked
+            isEnabled: () => document.documentElement.dataset.mode === "work" || todoListCheckbox?.checked,
+            onTrigger: () => {
+                if (document.documentElement.dataset.mode === "work") {
+                    document.getElementById("todoInput")?.focus();
+                } else {
+                    todoListCont?.click();
+                }
+            }
         },
         "toggle-settings": {
             action: "toggle-settings",
@@ -479,6 +486,16 @@ document.addEventListener("DOMContentLoaded", function () {
             isEnabled: () => !micIconCheckbox?.checked && micIcon?.style.display !== "none"
         }
     };
+
+    // Keyboard activation (Enter / Space) for top-bar icon buttons
+    [bookmarkButton, googleAppsCont, document.getElementById("microsoftAppsCont"), todoListCont].forEach(el => {
+        el?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                el.click();
+            }
+        });
+    });
 
     function getAltCommandKey(shortcut) {
         if (!shortcut || (!shortcut.includes("Alt+") && !shortcut.includes("⌥"))) return null;
@@ -506,7 +523,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function getActiveShortcutContainer() {
         if (aiToolsCheckbox?.checked && aiToolsCont?.dataset.open === "true") return toolsCont;
-        if ((shortcutsCheckbox?.checked || mostVisitedCheckbox?.checked) && shortcutsSection?.style.display !== "none") return shortcutsContainer;
+        const isWork = document.documentElement.dataset.mode === "work";
+        if ((isWork || shortcutsCheckbox?.checked || mostVisitedCheckbox?.checked) && shortcutsSection?.style.display !== "none") {
+            return shortcutsContainer;
+        }
         return null;
     }
 
@@ -595,7 +615,8 @@ document.addEventListener("DOMContentLoaded", function () {
             if (isSubModalOpen) return;
             if (message.action !== "toggle-settings" && menuBar.style.display !== "none") return;
 
-            target.el?.click();
+            if (target.onTrigger) target.onTrigger();
+            else target.el?.click();
         });
     });
 });

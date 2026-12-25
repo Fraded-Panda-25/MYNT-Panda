@@ -37,6 +37,10 @@
     //     observer.observe(document.documentElement, { childList: true });
     // }
 
+    // --- Workspace mode (Work / Chill) ---
+    const savedWorkspaceMode = localStorage.getItem('workspaceMode');
+    root.setAttribute('data-mode', savedWorkspaceMode === 'work' ? 'work' : 'chill');
+
     // --- Light/Dark/System mode preference ---
     const preferredTheme = localStorage.getItem('preferredTheme');
     // Migrate legacy dark mode checkbox

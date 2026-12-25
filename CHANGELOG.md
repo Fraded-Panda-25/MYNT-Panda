@@ -17,6 +17,17 @@ and this project partially follows [Semantic Versioning](https://semver.org/spec
 
 ### Added
 
+- Seeded default independent application shortcuts for Chill Mode (YouTube, Telegram, WhatsApp, Instagram, X (Twitter), Discord) and Work Mode (Gmail, X (Twitter), Discord) on first install and safely migrated missing defaults for existing installations
+- Enhanced the Work Mode **Pomodoro Timer** with customizable Focus and Break durations, a Reset button placed before the timer display, session/break completion messages and notifications, and automatic resumption of paused Focus time after a Break
+
+- Added **Work Mode** and **Chill Mode** segmented control at top-center with persistent `localStorage` state (defaults to Chill Mode)
+- Added **Pin to Work** toggle in Edit Shortcuts so Work Mode displays only work-pinned websites (with a helpful empty state) while preserving Chill Mode shortcuts and Most Visited behavior
+- Transformed the **To-Do List** into a permanently expanded, naturally scrolling panel in Work Mode with a completion counter and progress bar (preserving the collapsible popup in Chill Mode)
+- Added a lightweight **Focus / Pomodoro Timer** (25m focus / 5m break) in Work Mode
+- Added a **Microsoft Apps** launcher beside Google Apps with an independent visibility toggle in Settings (Word, Excel, PowerPoint, Outlook, OneDrive, OneNote, Teams, Microsoft 365)
+- Added English and Bengali translations for all new Work Mode, Focus Timer, and Microsoft Apps labels
+- Changed the default clock type to **Digital Clock** when no preference is saved
+- Kept **Motivational Quotes** always visible below the search bar in both modes without altering the Search Engine UI or Hide Search Engines toggle
 - Added support for touch-swipe and mouse-wheel gestures on the search engine icon to switch search engines when they are hidden ([@prem-k-r](https://github.com/prem-k-r)) ([#145](https://github.com/prem-k-r/MaterialYouNewTab/pull/145))
 - Added support for custom shortcut icons via upload, URL, or pasted SVG ([@smurf11k](https://github.com/smurf11k)), ([@prem-k-r](https://github.com/prem-k-r)) ([#187](https://github.com/prem-k-r/MaterialYouNewTab/pull/187/)), ([#199](https://github.com/prem-k-r/MaterialYouNewTab/pull/199/))
 - Added Daily Quote option to show one quote per day instead of refreshing on every new tab ([@KomeshBathula](https://github.com/KomeshBathula)) ([#141](https://github.com/prem-k-r/MaterialYouNewTab/pull/141))

@@ -658,9 +658,7 @@ body[data-bg="wallpaper"] .bookmark-button {
 	);
 }
 
-.bookmark-button:has(~ .googleAppsCont[style="display: flex;"]) {
-	inset-inline-end: calc(2 * var(--gap) + 36px);
-}
+/* Top-right buttons inside .topAppsLaunchers handle spacing equally */
 
 .bookmark-button:hover .tooltip-text {
 	visibility: visible;
@@ -3586,8 +3584,10 @@ body[data-bg="wallpaper"] .searchWithCont .hint:hover {
 	background-color: var(--accentLightTint-blue);
 	margin: calc(var(--overhang) * -1);
 	width: calc(100% + var(--overhang) * 2);
-	height: calc(100px + var(--overhang) * 2);
+	height: auto;
+	min-height: calc(116px + var(--overhang) * 2);
 	padding: calc(20px + var(--overhang));
+	padding-bottom: calc(46px + var(--overhang));
 	line-height: 28px;
 }
 
@@ -4606,6 +4606,28 @@ body[data-bg="wallpaper"] .aiToolsCont .toolsCont a {
 	display: flex;
 	justify-content: center;
 	align-items: center;
+}
+
+#aiToolsForm .ai-tool-reorder button.ai-pin-mode-btn svg {
+	transform: rotate(35deg);
+	transition: transform 0.2s ease;
+}
+
+#aiToolsForm .ai-tool-reorder button.ai-pin-mode-btn.pinned {
+	background-color: var(--darkColor-blue);
+	color: #ffffff;
+	border-color: var(--darkColor-blue);
+	opacity: 1;
+}
+
+#aiToolsForm .ai-tool-reorder button.ai-pin-mode-btn.pinned svg {
+	transform: rotate(0deg);
+}
+
+.black-theme #aiToolsForm .ai-tool-reorder button.ai-pin-mode-btn.pinned {
+	background-color: var(--accentLightTint-dark);
+	color: #181818;
+	border-color: var(--accentLightTint-dark);
 }
 
 #aiToolsForm .ai-tool-reorder button:hover {
@@ -6090,7 +6112,7 @@ option:checked {
 	position: absolute;
 	min-width: 160px;
 	box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2);
-	z-index: 1;
+	z-index: 1000;
 	top: 50px;
 	inset-inline-start: -15px;
 	overflow-y: auto;
@@ -7815,3 +7837,927 @@ body[data-bg="wallpaper"] .dropdown-content {
 	}
 }
 /* ----------------- End of Custom select ----------------- */
+
+
+/* ===================================================================== */
+/* Work Mode / Chill Mode, Microsoft Apps Launcher, Focus Timer & To-Do  */
+/* ===================================================================== */
+
+/* ----- Top-Center Segmented Control (Work Mode / Chill Mode) ----- */
+.modeSegmentWrapper {
+	position: fixed;
+	top: calc(var(--gap) + 10px);
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 4;
+	pointer-events: auto;
+}
+
+.modeSegment {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	min-width: 224px;
+	padding: 4px;
+	border-radius: 999px;
+	background: color-mix(
+		in srgb,
+		var(--accentLightTint-blue) 88%,
+		var(--bg-color-blue)
+	);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	transition: background 0.25s ease;
+}
+
+body[data-bg="wallpaper"] .modeSegment {
+	background: color-mix(
+		in srgb,
+		var(--accentLightTint-blue) calc(var(--transparency) * 2),
+		transparent
+	);
+}
+
+.modeIndicator {
+	position: absolute;
+	top: 4px;
+	bottom: 4px;
+	left: 4px;
+	width: calc((100% - 8px) / 2);
+	border-radius: 999px;
+	background: var(--darkColor-blue);
+	transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+	z-index: 0;
+}
+
+.modeSegment[data-active="work"] .modeIndicator {
+	transform: translateX(0%);
+}
+
+.modeSegment[data-active="chill"] .modeIndicator {
+	transform: translateX(100%);
+}
+
+.modeSegBtn {
+	position: relative;
+	z-index: 1;
+	border: none;
+	background: transparent;
+	color: var(--textColorDark-blue);
+	font-family: inherit;
+	font-size: 0.85rem;
+	font-weight: 600;
+	padding: 8px 16px;
+	border-radius: 999px;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: color 0.22s ease;
+	line-height: 1.1;
+}
+
+.modeSegBtn[aria-selected="true"] {
+	color: #ffffff;
+}
+
+.modeSegBtn:focus-visible {
+	outline: 2px solid var(--darkerColor-blue);
+	outline-offset: 2px;
+}
+
+.black-theme .modeSegment {
+	background: color-mix(in srgb, #2a2a2a 88%, transparent);
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.black-theme .modeIndicator {
+	background: #e2e2e2;
+}
+
+.black-theme .modeSegBtn {
+	color: #d0d0d0;
+}
+
+.black-theme .modeSegBtn[aria-selected="true"] {
+	color: #181818;
+}
+
+/* ----- Top-Right Apps Launchers (Bookmarks + Microsoft + Google with equal spacing) ----- */
+.topAppsLaunchers {
+	position: fixed;
+	top: var(--gap);
+	inset-inline-end: var(--gap);
+	margin: 10px;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 10px;
+	z-index: 2;
+}
+
+.topAppsLaunchers .bookmark-button,
+.topAppsLaunchers .googleAppsCont,
+.topAppsLaunchers .microsoftAppsCont {
+	position: relative;
+	top: auto;
+	inset-inline-end: auto;
+	margin: 0;
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+}
+
+.topAppsLaunchers .bookmark-button {
+	background-color: var(--accentLightTint-blue);
+	border-radius: 25%;
+}
+
+body[data-bg="wallpaper"] .topAppsLaunchers .bookmark-button {
+	background-color: color-mix(
+		in srgb,
+		var(--accentLightTint-blue) calc(var(--transparency) * 2),
+		transparent
+	);
+	backdrop-filter: blur(4px);
+}
+
+.topAppsLaunchers .dot-icon {
+	width: 38px;
+	height: 38px;
+	box-sizing: border-box;
+}
+
+body #bookmarkButton.bookmark-button.rotate {
+	position: fixed;
+	top: var(--gap);
+	margin: 10px;
+	inset-inline-end: 480px;
+	z-index: 5;
+}
+
+.microsoftAppsCont:hover .tooltip-text {
+	visibility: visible;
+	opacity: 1;
+}
+
+.microsoft-icon rect {
+	fill: var(--darkColor-blue);
+}
+
+.microsoft-icon-container {
+	width: fit-content;
+	inset-inline-end: 15px;
+}
+
+body:has(.googleAppsCont[style*="display: flex"]) .microsoft-icon-container {
+	inset-inline-end: 60px;
+}
+
+.black-theme .microsoft-icon rect {
+	fill: var(--accentLightTint-dark);
+}
+
+/* Hide entries that belong only to the other workspace mode in Edit Shortcuts */
+.shortcutSettingsEntry.mode-hidden-entry {
+	display: none !important;
+}
+
+/* ----- Pin to Work Button in Edit Shortcuts ----- */
+.pinWorkButton {
+	fill: var(--textColorDark-blue);
+	color: var(--textColorDark-blue);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 42px;
+	height: 42px;
+	background: rgba(255, 255, 255, 0.4);
+	border: none;
+	border-radius: 7px;
+	cursor: pointer;
+	transition: background 0.25s ease, fill 0.25s ease, color 0.25s ease;
+}
+
+.pinWorkButton svg {
+	pointer-events: none;
+	transform: rotate(35deg);
+	transition: transform 0.2s ease;
+}
+
+.pinWorkButton.pinned {
+	background: var(--darkColor-blue);
+	fill: #ffffff;
+	color: #ffffff;
+}
+
+.pinWorkButton.pinned svg {
+	transform: rotate(0deg);
+}
+
+.pinWorkButton:hover {
+	background: var(--darkColor-blue);
+	fill: #ffffff;
+	color: #ffffff;
+}
+
+.black-theme .pinWorkButton {
+	background: rgba(255, 255, 255, 0.12);
+	fill: #e0e0e0;
+}
+
+.black-theme .pinWorkButton.pinned,
+.black-theme .pinWorkButton:hover {
+	background: var(--accentLightTint-dark);
+	fill: #1b1b1b;
+}
+
+/* ----- To-Do List Completion Indicator & Progress Bar ----- */
+.todo-progress-wrapper {
+	width: 100%;
+	padding: 0 8px;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.todo-progress-text {
+	font-size: 0.78rem;
+	font-weight: 500;
+	color: var(--textColorDark-blue);
+	opacity: 0.85;
+	text-align: center;
+}
+
+.black-theme .todo-progress-text {
+	color: #e0e0e0;
+}
+
+.todo-progress-track {
+	width: 100%;
+	height: 6px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--darkColor-blue) 18%, transparent);
+	overflow: hidden;
+}
+
+.black-theme .todo-progress-track {
+	background: rgba(255, 255, 255, 0.16);
+}
+
+.todo-progress-bar {
+	height: 100%;
+	width: 0%;
+	border-radius: 999px;
+	background: var(--darkColor-blue);
+	transition: width 0.3s ease;
+}
+
+.black-theme .todo-progress-bar {
+	background: #cfcfcf;
+}
+
+/* ----- Focus / Pomodoro Timer Card (Work Mode only) ----- */
+.focusTimerCard {
+	display: none;
+	margin-top: var(--gap);
+	padding: 14px 18px;
+	border-radius: 20px;
+	background-color: var(--accentLightTint-blue);
+	flex-direction: column;
+	gap: 10px;
+	box-sizing: border-box;
+}
+
+body[data-bg="wallpaper"] .focusTimerCard {
+	background-color: color-mix(
+		in srgb,
+		var(--accentLightTint-blue) calc(var(--transparency) * 2),
+		transparent
+	);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+}
+
+.black-theme .focusTimerCard {
+	background-color: #242424;
+}
+
+.focusTimerHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.focusTimerTitle {
+	font-size: 0.88rem;
+	font-weight: 600;
+	color: var(--textColorDark-blue);
+}
+
+.black-theme .focusTimerTitle {
+	color: #ececec;
+}
+
+.focusTimerModes {
+	display: inline-flex;
+	gap: 4px;
+	padding: 3px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--bg-color-blue) 75%, transparent);
+}
+
+.black-theme .focusTimerModes {
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.focusTimerModeBtn {
+	border: none;
+	background: transparent;
+	color: var(--textColorDark-blue);
+	font-family: inherit;
+	font-size: 0.74rem;
+	font-weight: 600;
+	padding: 4px 10px;
+	border-radius: 999px;
+	cursor: pointer;
+	transition: background 0.2s ease, color 0.2s ease;
+}
+
+.focusTimerModeBtn.active {
+	background: var(--darkColor-blue);
+	color: #ffffff;
+}
+
+.black-theme .focusTimerModeBtn {
+	color: #d4d4d4;
+}
+
+.black-theme .focusTimerModeBtn.active {
+	background: #e2e2e2;
+	color: #181818;
+}
+
+.focusTimerBody {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.focusTimerDisplay {
+	font-size: 1.75rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.03em;
+	color: var(--darkColor-blue);
+}
+
+.black-theme .focusTimerDisplay {
+	color: #f0f0f0;
+}
+
+.focusTimerControls {
+	display: flex;
+	gap: 8px;
+}
+
+.focusTimerBtn {
+	border: none;
+	border-radius: 999px;
+	padding: 7px 14px;
+	font-family: inherit;
+	font-size: 0.8rem;
+	font-weight: 600;
+	cursor: pointer;
+	background: color-mix(in srgb, var(--bg-color-blue) 80%, transparent);
+	color: var(--textColorDark-blue);
+	transition: opacity 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.focusTimerBtn.primary {
+	background: var(--darkColor-blue);
+	color: #ffffff;
+}
+
+.focusTimerBtn:hover {
+	opacity: 0.9;
+}
+
+.black-theme .focusTimerBtn {
+	background: #383838;
+	color: #e8e8e8;
+}
+
+.black-theme .focusTimerBtn.primary {
+	background: #e2e2e2;
+	color: #181818;
+}
+
+.focusTimerCustom {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.focusDurationField {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.74rem;
+	font-weight: 500;
+	color: var(--textColorDark-blue);
+}
+
+.black-theme .focusDurationField {
+	color: #d4d4d4;
+}
+
+.focusDurationInput {
+	width: 54px;
+	padding: 4px 8px;
+	border: 1px solid color-mix(in srgb, var(--darkColor-blue) 24%, transparent);
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--bg-color-blue) 80%, transparent);
+	color: var(--textColorDark-blue);
+	font-family: inherit;
+	font-size: 0.76rem;
+	font-weight: 600;
+	text-align: center;
+	outline: none;
+}
+
+.focusDurationInput:focus {
+	border-color: var(--darkColor-blue);
+}
+
+.black-theme .focusDurationInput {
+	background: #303030;
+	border-color: #4a4a4a;
+	color: #f0f0f0;
+}
+
+.focusTimerMessage {
+	padding: 7px 12px;
+	border-radius: 12px;
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: var(--textColorDark-blue);
+	background: color-mix(in srgb, var(--bg-color-blue) 85%, transparent);
+}
+
+.black-theme .focusTimerMessage {
+	background: #323232;
+	color: #f0f0f0;
+}
+
+.focusTimerHeaderActions {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.focusTimerPresetsBtn {
+	border: none;
+	border-radius: 999px;
+	padding: 5px 11px;
+	font-family: inherit;
+	font-size: 0.74rem;
+	font-weight: 600;
+	cursor: pointer;
+	background: color-mix(in srgb, var(--bg-color-blue) 75%, transparent);
+	color: var(--textColorDark-blue);
+	transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.focusTimerPresetsBtn[aria-expanded="true"] {
+	background: var(--darkColor-blue);
+	color: #ffffff;
+}
+
+.black-theme .focusTimerPresetsBtn {
+	background: rgba(255, 255, 255, 0.1);
+	color: #d4d4d4;
+}
+
+.black-theme .focusTimerPresetsBtn[aria-expanded="true"] {
+	background: #e2e2e2;
+	color: #181818;
+}
+
+.focusPresetsPanel {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 12px;
+	border-radius: 14px;
+	background: color-mix(in srgb, var(--bg-color-blue) 65%, transparent);
+}
+
+.focusPresetsPanel[hidden] {
+	display: none;
+}
+
+.black-theme .focusPresetsPanel {
+	background: rgba(255, 255, 255, 0.06);
+}
+
+.focusPresetsList {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.focusPresetChip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	border-radius: 999px;
+	padding: 4px 10px;
+	font-family: inherit;
+	font-size: 0.74rem;
+	font-weight: 600;
+	border: 1px solid color-mix(in srgb, var(--darkColor-blue) 22%, transparent);
+	background: color-mix(in srgb, var(--bg-color-blue) 85%, transparent);
+	color: var(--textColorDark-blue);
+	cursor: pointer;
+}
+
+.focusPresetChip.active {
+	background: var(--darkColor-blue);
+	border-color: var(--darkColor-blue);
+	color: #ffffff;
+}
+
+.focusPresetRemoveBtn {
+	border: none;
+	background: transparent;
+	color: inherit;
+	font-size: 0.8rem;
+	line-height: 1;
+	padding: 0 2px;
+	cursor: pointer;
+	opacity: 0.75;
+}
+
+.focusPresetRemoveBtn:hover {
+	opacity: 1;
+}
+
+.black-theme .focusPresetChip {
+	background: #303030;
+	border-color: #4a4a4a;
+	color: #e8e8e8;
+}
+
+.black-theme .focusPresetChip.active {
+	background: #e2e2e2;
+	border-color: #e2e2e2;
+	color: #181818;
+}
+
+.focusPresetAddRow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.focusPresetInput {
+	width: 68px;
+}
+
+.focusPresetAddBtn {
+	padding: 5px 12px;
+	font-size: 0.74rem;
+}
+
+.focusTimerProgressTrack {
+	width: 100%;
+	height: 4px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--darkColor-blue) 16%, transparent);
+	overflow: hidden;
+}
+
+.focusTimerProgressBar {
+	height: 100%;
+	width: 0%;
+	background: var(--darkColor-blue);
+	border-radius: 999px;
+	transition: width 0.5s linear;
+}
+
+.black-theme .focusTimerProgressBar {
+	background: #cfcfcf;
+}
+
+/* ----- Work Mode Dashboard Layout ----- */
+.workTodoSlot {
+	display: none;
+}
+
+html[data-mode="work"] #hideWeather {
+	display: none !important;
+}
+
+html[data-mode="work"] body {
+	height: auto;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	align-items: center;
+	padding: 86px 24px 0;
+	overflow-y: auto;
+	overflow-x: hidden;
+	box-sizing: border-box;
+}
+
+html[data-mode="work"] .centerDiv {
+	display: grid;
+	grid-template-columns: auto minmax(360px, 540px) minmax(300px, 360px);
+	align-items: start;
+	justify-content: space-between;
+	gap: 20px;
+	width: 100%;
+	max-width: 100%;
+	padding-bottom: 16px;
+	box-sizing: border-box;
+}
+
+html[data-mode="work"] .leftDiv {
+	transform: none !important;
+	justify-self: start;
+	align-self: start;
+	margin-inline-start: 12px;
+}
+
+html[data-mode="work"] .rightDiv {
+	transform: none;
+	width: 100%;
+	max-width: 540px;
+	min-width: 0;
+	justify-self: center;
+}
+
+html[data-mode="work"] .searchbar {
+	position: relative;
+	z-index: 20;
+	display: flex;
+	align-items: center;
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+html[data-mode="work"] .searchbar .searchIcon {
+	top: 50%;
+	transform: translateY(-50%);
+	margin-top: 0;
+}
+
+html[data-mode="work"] .searchbar-content {
+	flex: 1;
+	min-width: 0;
+}
+
+html[data-mode="work"] #searchQ {
+	min-width: 0;
+	width: 100%;
+}
+
+html[data-mode="work"] .workTodoSlot {
+	display: block;
+	justify-self: end;
+	width: 100%;
+}
+
+html[data-mode="work"] #shortcuts-section {
+	position: relative;
+	top: auto;
+	bottom: 0;
+	inset-inline-start: auto;
+	inset-inline-end: auto;
+	width: calc(100% - 140px);
+	max-width: calc(100% - 140px);
+	margin: auto auto 0;
+	padding-top: 16px;
+	max-height: none;
+	overflow: visible;
+	display: flex;
+	justify-content: center;
+	align-items: flex-end;
+	z-index: 1;
+}
+
+html[data-mode="work"] #shortcuts-section .shortcutsContainer {
+	max-width: 100%;
+	flex-wrap: wrap;
+	justify-content: center;
+}
+
+html[data-mode="work"] .quotesContainer {
+	height: auto;
+	min-height: calc(116px + var(--overhang) * 2);
+	padding-bottom: calc(46px + var(--overhang));
+}
+
+html[data-mode="work"] .focusTimerCard {
+	display: flex;
+	margin-top: 28px;
+}
+
+html[data-mode="work"] .workTodoSlot {
+	display: block;
+	width: 100%;
+}
+
+/* Permanently expanded To-Do panel in Work Mode (NO fixed max-height, NO internal scroll) */
+html[data-mode="work"] #todoListCont {
+	display: none !important;
+}
+
+html[data-mode="work"] #todoContainer.work-mode-panel {
+	position: relative !important;
+	top: auto !important;
+	left: auto !important;
+	right: auto !important;
+	display: grid !important;
+	grid-template-columns: 1fr;
+	align-content: start;
+	width: 100%;
+	min-height: 420px;
+	max-height: none !important;
+	overflow: visible !important;
+	padding: 16px 12px 14px;
+	border-radius: 26px;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+	border: 6px solid var(--bg-color-blue);
+	transform: none !important;
+	animation: none !important;
+	z-index: 1;
+}
+
+html[data-mode="work"] #todoContainer.work-mode-panel .todolist {
+	width: 100%;
+	max-height: none !important;
+	overflow: visible !important;
+}
+
+body[data-bg="wallpaper"] #todoContainer.work-mode-panel {
+	background-color: color-mix(
+		in srgb,
+		var(--accentLightTint-blue) calc(var(--transparency) * 2),
+		transparent
+	);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+}
+
+.black-theme #todoContainer.work-mode-panel {
+	background-color: #202020;
+	border-color: #161616;
+}
+
+/* Work Mode empty shortcuts state */
+.shortcutsContainer.work-empty {
+	padding: 0;
+	justify-content: center;
+}
+
+.work-shortcuts-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 8px;
+	padding: 14px 22px;
+	max-width: 440px;
+	border-radius: 20px;
+	background: color-mix(
+		in srgb,
+		var(--accentLightTint-blue) 88%,
+		transparent
+	);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+	backdrop-filter: blur(8px);
+}
+
+.black-theme .work-shortcuts-empty {
+	background: rgba(34, 34, 34, 0.9);
+	color: #ececec;
+}
+
+.work-empty-title {
+	margin: 0;
+	font-size: 0.92rem;
+	font-weight: 600;
+	color: var(--textColorDark-blue);
+}
+
+.work-empty-hint {
+	margin: 0;
+	font-size: 0.78rem;
+	line-height: 1.35;
+	color: var(--textColorDark-blue);
+	opacity: 0.8;
+}
+
+.black-theme .work-empty-title,
+.black-theme .work-empty-hint {
+	color: #e4e4e4;
+}
+
+.work-empty-btn {
+	margin-top: 4px;
+	border: none;
+	border-radius: 999px;
+	padding: 7px 16px;
+	font-family: inherit;
+	font-size: 0.8rem;
+	font-weight: 600;
+	cursor: pointer;
+	background: var(--darkColor-blue);
+	color: #ffffff;
+	transition: opacity 0.2s ease;
+}
+
+.work-empty-btn:hover {
+	opacity: 0.9;
+}
+
+.black-theme .work-empty-btn {
+	background: #e2e2e2;
+	color: #181818;
+}
+
+/* ----- Responsive Breakpoints ----- */
+@media (max-width: 1120px) {
+	html[data-mode="work"] .centerDiv {
+		grid-template-columns: minmax(0, 560px);
+		justify-items: center;
+		gap: 20px;
+	}
+
+	html[data-mode="work"] .leftDiv,
+	html[data-mode="work"] .rightDiv,
+	html[data-mode="work"] .workTodoSlot {
+		width: 100%;
+		max-width: 560px;
+	}
+
+	html[data-mode="work"] .leftDiv {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+}
+
+@media (max-width: 680px) {
+	.modeSegmentWrapper {
+		top: calc(var(--gap) + 6px);
+	}
+
+	.modeSegment {
+		min-width: 164px;
+		padding: 3px;
+	}
+
+	.modeSegBtn {
+		font-size: 0.75rem;
+		padding: 6px 10px;
+	}
+
+	.topAppsLaunchers {
+		gap: 8px;
+		margin: 6px;
+	}
+
+	.topAppsLaunchers .bookmark-button,
+	.topAppsLaunchers .googleAppsCont,
+	.topAppsLaunchers .microsoftAppsCont,
+	.topAppsLaunchers .dot-icon {
+		width: 32px;
+		height: 32px;
+	}
+
+	body:has(.googleAppsCont[style*="display: flex"]) .microsoft-icon-container {
+		inset-inline-end: 15px;
+	}
+
+	html[data-mode="work"] body {
+		padding: 74px 12px 0;
+	}
+}

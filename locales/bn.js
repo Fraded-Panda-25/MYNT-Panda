@@ -213,6 +213,39 @@ const bn = {
     "googleAppsMenuText": "গুগল অ্যাপস",
     "googleAppsMenuInfo": "গুগল অ্যাপসের শর্টকাট প্রদর্শন করুন",
 
+    // Microsoft Apps
+    "microsoftAppsHover": "মাইক্রোসফট অ্যাপস",
+    "microsoftAppsMenuText": "মাইক্রোসফট অ্যাপস",
+    "microsoftAppsMenuInfo": "মাইক্রোসফট অ্যাপসের শর্টকাট প্রদর্শন করুন",
+
+    // Work & Chill Mode
+    "workModeBtn": "ওয়ার্ক মোড",
+    "chillModeBtn": "চিল মোড",
+    "pinToWork": "ওয়ার্ক মোডে পিন করুন",
+    "unpinFromWork": "ওয়ার্ক মোড থেকে আনপিন করুন",
+    "pinToChill": "চিল মোডে পিন করুন",
+    "unpinFromChill": "চিল মোড থেকে আনপিন করুন",
+    "workShortcutsEmptyTitle": "কোনো ওয়ার্ক শর্টকাট পিন করা নেই",
+    "workShortcutsEmptyHint": "শর্টকাট সম্পাদনা খুলে ওয়ার্ক মোডে দেখাতে চান এমন সাইটে পিন আইকনে ক্লিক করুন।",
+    "manageWorkShortcuts": "ওয়ার্ক শর্টকাট পিন করুন",
+    "todoProgressLabel": "{total}টির মধ্যে {completed}টি কাজ সম্পন্ন",
+
+    // Focus Timer
+    "focusTimerTitle": "পোমোডোরো টাইমার",
+    "focusSessionBtn": "ফোকাস ২৫মি",
+    "breakSessionBtn": "বিরতি ৫মি",
+    "focusLabel": "ফোকাস",
+    "breakLabel": "বিরতি",
+    "focusPresetsBtn": "প্রিসেট",
+    "focusPresetApply": "প্রয়োগ",
+    "focusDurationLabel": "ফোকাস (মিনিট)",
+    "breakDurationLabel": "বিরতি (মিনিট)",
+    "focusSessionCompleted": "Your session has completed.",
+    "breakSessionCompleted": "Your break session has completed.",
+    "focusStart": "শুরু",
+    "focusPause": "বিরতি",
+    "focusTimerReset": "রিসেট",
+
     // Clock
     "clockSectionTitle": "ঘড়ি",
     "hideClockBox": "ঘড়ি লুকান",

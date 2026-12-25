@@ -40,6 +40,8 @@
     <script defer src="scripts/bookmarks.js"></script>
     <script defer src="scripts/todo-list.js"></script>
     <script defer src="scripts/google-apps.js"></script>
+    <script defer src="scripts/microsoft-apps.js"></script>
+    <script defer src="scripts/workspace-mode.js"></script>
     <script defer src="scripts/voice-search.js"></script>
     <script defer src="scripts/backup-restore.js"></script>
 
@@ -83,6 +85,15 @@
     <!-- --------------------- Loading Screen Starting --------------------- -->
     <img src="./images/Loading.png" id="LoadingScreen" fetchpriority="high" />
 
+    <!-- --------------------- Work / Chill Mode Switcher --------------------- -->
+    <div class="modeSegmentWrapper">
+        <div class="modeSegment" id="modeSegment" role="tablist" aria-label="Workspace mode" data-active="chill">
+            <span class="modeIndicator" aria-hidden="true"></span>
+            <button class="modeSegBtn" id="workModeBtn" type="button" role="tab" data-mode="work" aria-selected="false" tabindex="-1">Work Mode</button>
+            <button class="modeSegBtn" id="chillModeBtn" type="button" role="tab" data-mode="chill" aria-selected="true" tabindex="0">Chill Mode</button>
+        </div>
+    </div>
+
     <!-- --------------------- ToDo List Setup Starting --------------------- -->
     <!-- ToDo Icon -->
     <div class="todoListCont" id="todoListCont">
@@ -98,6 +109,12 @@
     <!-- Centered Icon Container -->
     <div id="todoContainer" class="todo-container" style="display: none;">
         <h2 id="todoListHeading">To Do List</h2>
+        <div class="todo-progress-wrapper" id="todoProgressWrapper">
+            <span class="todo-progress-text" id="todoProgressText">0 of 0 tasks completed</span>
+            <div class="todo-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="todoProgressText">
+                <div class="todo-progress-bar" id="todoProgressBar"></div>
+            </div>
+        </div>
         <div class="addTaskCont">
             <input id="todoInput" placeholder="Add task..." type="text" autocomplete="off">
             <div class="searchControls">
@@ -199,15 +216,6 @@
         </symbol>
     </svg>
 
-    <div class="bookmark-button" id="bookmarkButton">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-            <path fill-rule="evenodd"
-                d="M7 2a3 3 0 0 0-3 3v15.138a1.5 1.5 0 0 0 2.244 1.303l5.26-3.006a1 1 0 0 1 .992 0l5.26 3.006A1.5 1.5 0 0 0 20 20.138V5a3 3 0 0 0-3-3z"
-                clip-rule="evenodd" />
-        </svg>
-        <!-- Text to appear on hover -->
-        <span class="tooltip-text" id="bookmarksHover">Bookmarks</span>
-    </div>
     <div id="bookmarksContainer">
         <div id="bookmarkSidebar" class="bookmark-sidebar">
 
@@ -549,15 +557,107 @@
 
     <!----------------------- End of Bookmarks ----------------------->
 
-    <!----------------------- Google App Menu Setup Starting ----------------------->
-    <!-- 9 Dot Icon -->
-    <div class="googleAppsCont" id="googleAppsCont">
-        <svg class="dot-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24">
-            <path
-                d="M8 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m0 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m-2 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4m8-14a2 2 0 1 1-4 0 2 2 0 0 1 4 0m-2 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4m2 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4-10a2 2 0 1 0 0-4 2 2 0 0 0 0 4m2 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0m-2 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
-        </svg>
-        <!-- Text to appear on hover -->
-        <span class="tooltip-text" id="googleAppsHover">Google Apps</span>
+    <!----------------------- Top-Right Apps Launchers (Bookmarks + Microsoft + Google) ----------------------->
+    <div class="topAppsLaunchers" id="topAppsLaunchers">
+        <div class="bookmark-button" id="bookmarkButton" role="button" tabindex="0" aria-label="Bookmarks">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                <path fill-rule="evenodd"
+                    d="M7 2a3 3 0 0 0-3 3v15.138a1.5 1.5 0 0 0 2.244 1.303l5.26-3.006a1 1 0 0 1 .992 0l5.26 3.006A1.5 1.5 0 0 0 20 20.138V5a3 3 0 0 0-3-3z"
+                    clip-rule="evenodd" />
+            </svg>
+            <!-- Text to appear on hover -->
+            <span class="tooltip-text" id="bookmarksHover">Bookmarks</span>
+        </div>
+
+        <!-- Microsoft Apps Icon -->
+        <div class="microsoftAppsCont" id="microsoftAppsCont" role="button" tabindex="0" aria-label="Microsoft Apps" aria-expanded="false">
+            <svg class="dot-icon microsoft-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="7" height="7" rx="1.2" />
+                <rect x="13" y="4" width="7" height="7" rx="1.2" />
+                <rect x="4" y="13" width="7" height="7" rx="1.2" />
+                <rect x="13" y="13" width="7" height="7" rx="1.2" />
+            </svg>
+            <!-- Text to appear on hover -->
+            <span class="tooltip-text" id="microsoftAppsHover">Microsoft Apps</span>
+        </div>
+
+        <!-- 9 Dot Icon -->
+        <div class="googleAppsCont" id="googleAppsCont" role="button" tabindex="0" aria-label="Google Apps" aria-expanded="false">
+            <svg class="dot-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24">
+                <path
+                    d="M8 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m0 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m-2 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4m8-14a2 2 0 1 1-4 0 2 2 0 0 1 4 0m-2 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4m2 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4-10a2 2 0 1 0 0-4 2 2 0 0 0 0 4m2 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0m-2 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
+            </svg>
+            <!-- Text to appear on hover -->
+            <span class="tooltip-text" id="googleAppsHover">Google Apps</span>
+        </div>
+    </div>
+
+    <!-- Microsoft Apps Menu Container -->
+    <div id="microsoftIconContainer" class="icon-container microsoft-icon-container" style="display: none;">
+        <a href="https://word.new/" class="icon-item">
+            <div class="menuicon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2m1.8 4.5 2.1 9h1.6l1.5-5.7 1.5 5.7h1.6l2.1-9h-1.6l-1.3 6.2L12.7 7.5h-1.4l-1.6 6.2-1.3-6.2H6.8z"/>
+                </svg>
+            </div>
+            <div class="label short">Word</div>
+        </a>
+        <a href="https://excel.new/" class="icon-item">
+            <div class="menuicon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2m3.2 4.5 2.9 4.5-3 4.5h1.9l2-3.2 2 3.2h1.9l-3-4.5 2.9-4.5h-1.9L12 10.6 10.1 7.5H8.2z"/>
+                </svg>
+            </div>
+            <div class="label short">Excel</div>
+        </a>
+        <a href="https://powerpoint.new/" class="icon-item">
+            <div class="menuicon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2m3.5 4.5v9h1.8v-3.2h2.2a2.9 2.9 0 0 0 0-5.8H8.5zm1.8 1.6h2.1a1.3 1.3 0 0 1 0 2.6h-2.1V9.1z"/>
+                </svg>
+            </div>
+            <div class="label short">PowerPoint</div>
+        </a>
+        <a href="https://outlook.office.com/" class="icon-item">
+            <div class="menuicon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m0 2v.4l8 4.8 8-4.8V8H4m0 2.3V16h16v-5.7l-8 4.8-8-4.8z"/>
+                </svg>
+            </div>
+            <div class="label short">Outlook</div>
+        </a>
+        <a href="https://onedrive.live.com/" class="icon-item">
+            <div class="menuicon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M6.5 18.5h11.3a3.7 3.7 0 0 0 .5-7.36 5.5 5.5 0 0 0-10.37-1.6A4.5 4.5 0 0 0 6.5 18.5z"/>
+                </svg>
+            </div>
+            <div class="label short">OneDrive</div>
+        </a>
+        <a href="https://www.onenote.com/" class="icon-item">
+            <div class="menuicon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2m2.5 4.5v9h1.6v-6l3.8 6h1.6v-9h-1.6v6l-3.8-6H8.5z"/>
+                </svg>
+            </div>
+            <div class="label short">OneNote</div>
+        </a>
+        <a href="https://teams.microsoft.com/" class="icon-item">
+            <div class="menuicon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M16 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5m-6-1a3 3 0 1 0 0-6 3 3 0 0 0 0 6m6 2c-1.1 0-2.1.3-2.9.8.6.7.9 1.6.9 2.6V19h5v-3.5c0-1.9-1.3-3.5-3-3.5m-6 0c-2.8 0-5 1.8-5 4v3h10v-3c0-2.2-2.2-4-5-4z"/>
+                </svg>
+            </div>
+            <div class="label short">Teams</div>
+        </a>
+        <a href="https://www.microsoft365.com/" class="icon-item">
+            <div class="menuicon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M12 2.5 3.5 6.8v10.4L12 21.5l8.5-4.3V6.8L12 2.5m0 2.3 6 3-6 3-6-3 6-3M5.5 9.4l5.5 2.8v6.2l-5.5-2.8V9.4m13 0v6.2L13 18.4v-6.2l5.5-2.8z"/>
+                </svg>
+            </div>
+            <div class="label short">M365</div>
+        </a>
     </div>
 
     <!-- Centered Icon Container -->
@@ -1328,8 +1428,53 @@
                 </div>
             </div>
 
+            <!-- Lightweight Focus / Pomodoro Timer (shown in Work Mode only) -->
+            <div class="focusTimerCard bgLightTint" id="focusTimerCard" aria-label="Focus Timer">
+                <div class="focusTimerHeader">
+                    <span class="focusTimerTitle" id="focusTimerTitle">Pomodoro Timer</span>
+                    <div class="focusTimerHeaderActions">
+                        <button type="button" class="focusTimerPresetsBtn" id="focusPresetsToggleBtn" aria-expanded="false" aria-controls="focusPresetsPanel">Presets</button>
+                        <div class="focusTimerModes" role="group" aria-label="Timer session">
+                            <button type="button" class="focusTimerModeBtn active" id="focusSessionBtn" data-phase="focus" aria-pressed="true">Focus 25m</button>
+                            <button type="button" class="focusTimerModeBtn" id="breakSessionBtn" data-phase="break" aria-pressed="false">Break 5m</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="focusPresetsPanel" id="focusPresetsPanel" hidden>
+                    <div class="focusPresetsList" id="focusPresetsList"></div>
+                    <div class="focusPresetAddRow">
+                        <input type="number" class="focusDurationInput focusPresetInput" id="focusPresetInput" min="1" max="180" placeholder="Min" inputmode="numeric">
+                        <button type="button" class="focusTimerBtn primary focusPresetAddBtn" id="focusPresetAddBtn">Apply</button>
+                    </div>
+                </div>
+                <div class="focusTimerBody">
+                    <button type="button" class="focusTimerBtn" id="focusTimerReset">Reset</button>
+                    <div class="focusTimerDisplay" id="focusTimerDisplay" aria-live="polite">25:00</div>
+                    <div class="focusTimerControls">
+                        <button type="button" class="focusTimerBtn primary" id="focusTimerToggle" aria-pressed="false">Start</button>
+                    </div>
+                </div>
+                <div class="focusTimerCustom">
+                    <label class="focusDurationField" id="focusDurationField" for="focusDurationInput">
+                        <span id="focusDurationLabel">Focus in minutes</span>
+                        <input type="number" class="focusDurationInput" id="focusDurationInput" min="1" max="180" value="25" inputmode="numeric">
+                    </label>
+                    <label class="focusDurationField" id="breakDurationField" for="breakDurationInput" hidden>
+                        <span id="breakDurationLabel">Break in minutes</span>
+                        <input type="number" class="focusDurationInput" id="breakDurationInput" min="1" max="60" value="5" inputmode="numeric">
+                    </label>
+                </div>
+                <div class="focusTimerMessage" id="focusTimerMessage" role="status" aria-live="polite" hidden></div>
+                <div class="focusTimerProgressTrack" aria-hidden="true">
+                    <div class="focusTimerProgressBar" id="focusTimerProgressBar"></div>
+                </div>
+            </div>
+
         </div>
         <!-- --------end of rightDiv---------------------- -->
+
+        <!-- Work Mode permanently expanded To-Do List slot (desktop right column) -->
+        <div class="workTodoSlot" id="workTodoSlot"></div>
     </div>
     <!---End of centerDiv--->
 
@@ -1751,6 +1896,18 @@
                                         </div>
                                         <label class="switch">
                                             <input id="googleAppsCheckbox" type="checkbox">
+                                            <span class="toggle"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="ttcont">
+                                        <div class="texts">
+                                            <div class="bigText" id="microsoftAppsMenuText">Microsoft Apps</div>
+                                            <div class="infoText" id="microsoftAppsMenuInfo">Show shortcuts for Microsoft
+                                                Apps</div>
+                                        </div>
+                                        <label class="switch">
+                                            <input id="microsoftAppsCheckbox" type="checkbox">
                                             <span class="toggle"></span>
                                         </label>
                                     </div>

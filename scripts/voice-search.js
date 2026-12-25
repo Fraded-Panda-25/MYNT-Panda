@@ -76,7 +76,7 @@ function initializeSpeechRecognition() {
         recognition.onstart = () => {
             isRecognizing = true; // Set the flag to indicate recognition is active
             const selectedRadio = document.querySelector(".colorPlate:checked");
-            if (selectedRadio.value !== "dark") {
+            if (selectedRadio?.value !== "dark") {
                 micIcon.style.color = "var(--darkerColor-blue)";
                 // micIcon.style.transform = "scale(1.05)";
             }
@@ -103,8 +103,10 @@ function initializeSpeechRecognition() {
 
         // When an error occurs during speech recognition
         recognition.onerror = (event) => {
-            console.warn("Speech recognition ended:", event.error);
+            console.info("Speech recognition ended:", event.error);
             isRecognizing = false; // Reset flag on error
+            micIcon.classList.remove("micActive");
+            searchInput.placeholder = `${translations[currentLanguage]?.searchPlaceholder || translations["en"].searchPlaceholder}`;
         };
 
         // When speech recognition ends (either by user or automatically)
@@ -118,10 +120,15 @@ function initializeSpeechRecognition() {
 
         // Start speech recognition when mic icon is clicked
         micIcon.addEventListener("click", () => {
-            if (isRecognizing) {
-                recognition.stop(); // Stop recognition if it's already listening
-            } else {
-                recognition.start(); // Start recognition if it's not already listening
+            try {
+                if (isRecognizing) {
+                    recognition.stop(); // Stop recognition if it's already listening
+                } else {
+                    recognition.start(); // Start recognition if it's not already listening
+                }
+            } catch (err) {
+                isRecognizing = false;
+                micIcon.classList.remove("micActive");
             }
         });
     } else {
