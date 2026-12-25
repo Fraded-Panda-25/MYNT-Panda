@@ -131,3 +131,12 @@ There is **no build step** and **no automated test suite**.
 - **Theme Preload Duplication**: `scripts/preload.js` intentionally duplicates theme-application logic from `scripts/theme.js` to prevent a flash of unstyled content (FOUC) before `DOMContentLoaded`.
 - **`localStorage` Quota**: Custom shortcut icons (data URLs/SVGs) are saved inside `try/catch` blocks in `scripts/shortcuts.js` to handle `QuotaExceededError` gracefully.
 - **PowerShell `rg` Note on Windows**: When using PowerShell on Windows, `rg.ps1` may be blocked by execution policy; use `Select-String` or `Get-ChildItem` for searching.
+
+<!-- BEGIN AGENT KANBAN — DO NOT EDIT THIS SECTION -->
+## Agent Kanban
+
+Read `.agentkanban/INSTRUCTION.md` for task workflow rules.
+Read `.agentkanban/memory.md` for project context.
+
+If a task file (`.agentkanban/tasks/**/*.md`) was referenced earlier in this conversation, re-read it before responding and always respond in and at the end the task file.
+<!-- END AGENT KANBAN -->
